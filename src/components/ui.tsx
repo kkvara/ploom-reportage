@@ -1,0 +1,11 @@
+import {useEffect,useRef,type ReactNode} from 'react';
+import {X,LoaderCircle} from 'lucide-react';
+export function Segmented<T extends string>({value,onChange,options,label}:{value:T;onChange:(v:T)=>void;options:{value:T;label:string}[];label:string}){return <div className="segmented" role="group" aria-label={label}>{options.map(o=><button type="button" key={o.value} className={value===o.value?'selected':''} aria-pressed={value===o.value} onClick={()=>onChange(o.value)}>{o.label}</button>)}</div>;}
+export function Modal({title,children,onClose,wide=false}:{title:string;children:ReactNode;onClose:()=>void;wide?:boolean}){
+ const root=useRef<HTMLElement>(null);
+ useEffect(()=>{const previous=document.activeElement as HTMLElement|null;const original=document.body.style.overflow;document.body.style.overflow='hidden';root.current?.querySelector<HTMLButtonElement>('button')?.focus();return()=>{document.body.style.overflow=original;previous?.focus();};},[]);
+ return <div className="modal-backdrop" onClick={onClose}><section ref={root} className={'modal '+(wide?'wide':'')} role="dialog" aria-modal="true" aria-label={title} onClick={e=>e.stopPropagation()} onKeyDown={e=>{if(e.key==='Escape')onClose();if(e.key==='Tab'){const elements=Array.from(root.current?.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input,textarea,select,summary,[tabindex="0"]')??[]).filter(x=>x.offsetParent!==null);const first=elements[0],last=elements.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}}}><header><h2>{title}</h2><button className="icon-btn" aria-label="Chiudi" onClick={onClose}><X size={20}/></button></header>{children}</section></div>;
+}
+export function Busy(){return <LoaderCircle className="spin" size={18}/>;}
+export const prettyDate=(value:string)=>new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'short',year:'numeric'}).format(new Date(value+'T12:00:00'));
+export async function copyText(value:string){if(!navigator.clipboard)throw new Error('Copia non disponibile in questo browser. Seleziona il testo e copialo manualmente.');await navigator.clipboard.writeText(value);}
