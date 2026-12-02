@@ -34,8 +34,16 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
   h.Authorization='Bearer '+apiKey;url=(provider==='groq'?'https://api.groq.com/openai/v1/':'https://api.openai.com/v1/')+(action==='models'?'models':'chat/completions');
   if(action==='generate')body={model,messages:[{role:'system',content:guard},{role:'user',content:prompt}],max_completion_tokens:6000,...(provider==='openai'?{store:false}:{})};
  }
+ const controller=new AbortController();
+ const cancel=()=>controller.abort();
+ const client=request.signal;
+ client.addEventListener('abort',cancel,{once:true});
+ if(client.aborted)cancel();
+ const timer=setTimeout(cancel,action==='generate'?120000:60000);
  try{
-  const response=await fetch(url,{method:action==='models'?'GET':'POST',headers:h,body:body?JSON.stringify(body):undefined,signal:AbortSignal.any([request.signal,AbortSignal.timeout(60000)]),redirect:'error'});
+  const response=await fetch(url,{method:action==='models'?'GET':'POST',headers:h,body:body?JSON.stringify(body):undefined,signal:controller.signal,redirect:'manual'});
+  if(response.status>=300&&response.status<400)return reply({error:'temporary'},502);
+  if(response.status===504||response.status===408)return reply({error:'timeout'},504);
   if(!response.ok)return reply({error:response.status===401||response.status===403?'unauthorized':response.status===429?'quota':response.status===404?'model':'temporary'},response.status>=500?502:response.status);
   const data=await response.json() as any;
   if(action==='models'){
@@ -45,5 +53,9 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
   const text=provider==='gemini'?(data.candidates?.[0]?.content?.parts??[]).map((p:any)=>p.text??'').join(''):provider==='anthropic'?(data.content??[]).filter((p:any)=>p.type==='text').map((p:any)=>p.text).join('\n'):data.choices?.[0]?.message?.content;
   if(typeof text!=='string'||!text.trim()||text.length>80000)return reply({error:'temporary'},502);
   const tokens=data.usageMetadata?.totalTokenCount??data.usage?.total_tokens??((data.usage?.input_tokens??0)+(data.usage?.output_tokens??0));return reply({text,tokens});
- }catch{return reply({error:request.signal.aborted?'cancelled':'timeout'},504);}
+ }catch{
+  if(client.aborted)return reply({error:'cancelled'},499);
+  if(controller.signal.aborted)return reply({error:'timeout'},504);
+  return reply({error:'temporary'},502);
+ }finally{clearTimeout(timer);client.removeEventListener('abort',cancel);}
  }};
