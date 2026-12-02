@@ -1,6 +1,8 @@
 import {sections,titles,emptyText,type Report,type Settings,type Question,type Answer,type SectionText,type Section} from '../types';
 import {effectiveAnswers,visibleQuestions,isAnswered,isUnknown,checkAnswers} from './questionnaire';
-import {extractEvidence,narrateEvidence} from './evidence';
+import {extractEvidence} from './evidence';
+import {developEvidence,developGuided,guidedOpening,guidedRelations,composeParagraphs} from './narrative';
+import stockQuestions from '../../skills/ploom/questionnaire.json';
 const escape=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 export function cleanText(raw:string){return raw.replace(/&#x09;|&#x20;|&nbsp;/gi,' ').replace(/&amp;/g,'&').replace(/\r/g,'').replace(/^[\t ]*[-•]\s*/gm,'').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();}
 export function formalize(raw:string,settings:Pick<Settings,'dictionary'>){
@@ -11,6 +13,7 @@ export function formalize(raw:string,settings:Pick<Settings,'dictionary'>){
   .replace(/\babbiamo spostato\b/gi,'il team ha spostato').replace(/\bci siamo spostati\b/gi,'il team si è spostato')
   .replace(/\babbiamo fatto\b/gi,'il team ha effettuato').replace(/\babbiamo gestito\b/gi,'il team ha gestito')
   .replace(/\bmolto,? molto\b/gi,'molto').replace(/\bmagari,? magari\b/gi,'magari');
+ t=t.replace(/\bnon il team ha\b/gi,'il team non ha').replace(/\bnon il team si è\b/gi,'il team non si è');
  return t.split(/\n+/).map(p=>p.trim()).filter(Boolean).map(p=>p.charAt(0).toLocaleUpperCase('it')+p.slice(1)+( /[.!?…]$/.test(p)?'':'.')).join('\n\n');
 }
 function unique(items:string[]){const seen=new Set<string>();return items.filter(item=>{const key=item.toLocaleLowerCase().replace(/\s+/g,' ').trim();if(seen.has(key))return false;seen.add(key);return true;});}
@@ -18,11 +21,16 @@ const readable=(v:Answer)=>Array.isArray(v)?v.join(', '):String(v);
 function composeAnswer(q:Question,v:Answer,a:Record<string,Answer>,s:Settings,variant:number):string{
  if(isUnknown(v))return '';
  const template=q.templates[readable(v)]??q.templates['*'];
- if(template?.length)return template[variant%template.length].replaceAll('{value}',readable(v));
- if(q.id.startsWith('extra_')||['commenti','team','eventi','criticita_dettaglio','tecniche','polaroid','body_mist','pochette','problemi_format','fasi_format'].includes(q.id))return formalize(readable(v),s);
+ const stock=stockQuestions.find(x=>x.id===q.id) as Question|undefined;
+ if(template?.length){const opening=guidedOpening(q,v,stock,s.length,variant);const development=developGuided(q,v,stock,s.length);return (opening||template[variant%template.length].replaceAll('{value}',readable(v)))+(development?' '+development:'');}
+ if(q.id.startsWith('extra_')||['commenti','team','eventi','criticita_dettaglio','tecniche','polaroid','body_mist','pochette','problemi_format','fasi_format','motivo'].includes(q.id)){
+  const result=extractEvidence(cleanText(readable(v)),q.section).map(e=>formalize(developEvidence(e,variant,s.length).text,s)).join(' ');
+  const context:Record<string,string>={polaroid:'Per la foto Polaroid',body_mist:'Per il Body Mist',pochette:'Per la pochette',criticita_dettaglio:'Tra le criticità del prodotto',motivo:'La motivazione riportata per lo spostamento'};
+  return context[q.id]&&!new RegExp(q.id.replaceAll('_',' '),'i').test(result)?`${context[q.id]}: ${result}`:result;
+ }
  if(q.id==='referenze')return (Array.isArray(v)?v:[]).filter(x=>!isUnknown(x)).map(ref=>{
    const feedback=a['ref_'+ref];const name=ref==='Altro'?a.referenze__other:ref;
-   return name?(feedback?`Per ${name}, il riscontro riportato è il seguente: ${formalize(readable(feedback),s)}`:`È stata citata la referenza ${name}; il contenuto del feedback non è stato specificato.`):'';
+   return name?(feedback?`Per ${name}, il riscontro riportato è il seguente: ${extractEvidence(readable(feedback),'prodotto').map(e=>formalize(developEvidence(e,variant,s.length).text,s)).join(' ')}`:`È stata citata la referenza ${name}; il contenuto del feedback non è stato specificato.`):'';
  }).filter(Boolean).join(' ');
  const display=Array.isArray(v)?v.filter(x=>!isUnknown(x)&&x!=='Altro').join(', '):readable(v);
  const other=a[q.id+'__other'];const value=[display==='Altro'?'':display,other?readable(other):''].filter(Boolean).join(', ');
@@ -57,16 +65,15 @@ export function generateLocal(r:Report,s:Settings):{text:SectionText;warnings:st
  if(r.method==='notes'){
   for(const section of sections){
    const evidence=extractEvidence(cleanText(r.notes[section]),section);const sentences:string[]=[];let uncertain=0;
-   for(const e of evidence){const result=narrateEvidence(e,r.variant);sentences.push(formalize(result.text,s));if(!result.recognized||e.uncertain)uncertain++;}
-   const distinct=unique(sentences);const paragraphs:string[]=[];const group=s.length==='breve'?distinct.length||1:s.length==='esteso'?2:3;
-   for(let i=0;i<distinct.length;i+=group)paragraphs.push(distinct.slice(i,i+group).join(' '));text[section]=paragraphs.join('\n\n');
+   for(const e of evidence){const result=developEvidence(e,r.variant,s.length);sentences.push(formalize(result.text,s));if(!result.recognized||e.uncertain)uncertain++;}
+   text[section]=composeParagraphs(sentences,s.length);
    if(uncertain)warnings.push(`${titles[section]}: ${uncertain} passaggi conservati con rielaborazione prudente. Verifica ambiguità, refusi e riferimenti prima di completare il report.`);
   }
  }else{
   const a=effectiveAnswers(r.questionnaire,r.answers);warnings.push(...checkAnswers(r.questionnaire,r.answers));
+  const relations=guidedRelations(a,s.length);
   for(const section of sections){const sentences=unique(visibleQuestions(r.questionnaire,r.answers).filter(q=>q.section===section&&isAnswered(a[q.id])).map(q=>composeAnswer(q,a[q.id],a,s,r.variant)).filter(Boolean));
-   const size=s.length==='breve'?sentences.length||1:s.length==='esteso'?2:3;
-   const paragraphs:string[]=[];for(let i=0;i<sentences.length;i+=size)paragraphs.push(sentences.slice(i,i+size).join(' '));text[section]=paragraphs.join('\n\n');
+   text[section]=composeParagraphs([...sentences,...relations[section]],s.length);
   }
  }
  for(const section of sections){for(const word of s.avoid)if(word&&text[section].toLocaleLowerCase().includes(word.toLocaleLowerCase()))warnings.push(`${titles[section]}: verifica l’espressione da evitare «${word}».`);}

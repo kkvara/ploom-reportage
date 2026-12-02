@@ -9,8 +9,8 @@ export function disconnect(id:ProviderId){sessions.delete(id);}
 export function session(id:ProviderId){return sessions.get(id);}
 export function selectModel(id:ProviderId,model:string){const s=sessions.get(id);if(s)s.model=model;}
 export function endpoint(settings:Settings){
- const value=settings.backend.trim();if(!value)throw new Error('Configura l’indirizzo del backend nelle impostazioni. La modalità locale è già disponibile.');
- const url=new URL(value);if(url.protocol!=='https:'&&!(url.protocol==='http:'&&['127.0.0.1','localhost'].includes(url.hostname)))throw new Error('Il backend deve utilizzare HTTPS.');
+ const value=settings.backend.trim();if(!value)throw new Error('Configura l’indirizzo del backend in Providers → Collegamento al backend. La modalità locale è già disponibile.');
+ let url:URL;try{url=new URL(value);}catch{throw new Error('Inserisci l’indirizzo HTTPS completo del Worker in Providers → Collegamento al backend.');}if(url.protocol!=='https:'&&!(url.protocol==='http:'&&['127.0.0.1','localhost'].includes(url.hostname)))throw new Error('Il backend deve utilizzare HTTPS.');
  if(url.username||url.password||url.search||url.hash)throw new Error('Indirizzo del backend non valido.');
  return url.origin+'/api/provider';
 }
@@ -18,7 +18,9 @@ const errorMessages:Record<string,string>={unauthorized:'La chiave API non è va
 async function request(id:ProviderId,settings:Settings,action:'models'|'generate',prompt?:string,signal?:AbortSignal){
  if(!navigator.onLine)throw new Error('Connessione assente. Puoi utilizzare il motore locale.');
  const s=sessions.get(id);if(!s?.key)throw new Error('Collega prima il provider.');
- let response:Response;try{response=await fetch(endpoint(settings),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken},body:JSON.stringify({provider:id,action,apiKey:s.key,model:s.model,prompt}),signal});}catch(e){if(signal?.aborted)throw new Error('Richiesta annullata. Il provider potrebbe aver già elaborato e addebitato la richiesta.');throw new Error('Impossibile raggiungere il backend. Controlla connessione e configurazione.');}
+ const target=endpoint(settings);
+ if(!accessToken.trim())throw new Error('Inserisci il codice di accesso del backend nella sezione Providers.');
+ let response:Response;try{response=await fetch(target,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken},body:JSON.stringify({provider:id,action,apiKey:s.key,model:s.model,prompt}),signal});}catch(e){if(signal?.aborted)throw new Error('Richiesta annullata. Il provider potrebbe aver già elaborato e addebitato la richiesta.');throw new Error('Impossibile raggiungere il backend. Controlla connessione e configurazione.');}
  const data=await response.json().catch(()=>({error:'temporary'}));if(!response.ok){s.status=data.error==='unauthorized'?'Credenziali non valide':data.error==='quota'?'Quota esaurita':'Errore temporaneo';throw new Error(errorMessages[data.error]??'Richiesta non riuscita. La bozza è conservata.');}
  return data;
 }
