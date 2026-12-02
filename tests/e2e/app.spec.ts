@@ -1,0 +1,58 @@
+import {test,expect} from '@playwright/test';
+test('crea, genera, modifica e recupera un report dopo reload',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();
+ await page.getByLabel('Nome del locale').fill('Locale di verifica');await page.getByPlaceholder('Affluenza, andamento').fill('Dalle 21:30 meno gente. Nessuna vendita.');
+ await page.getByRole('button',{name:'Genera',exact:true}).click();await expect(page.getByLabel('Report Attività')).toHaveValue(/21:30/);
+ await page.getByLabel('Report Attività').fill('Testo rivisto, nessuna vendita.');await expect(page.getByText('Modifiche salvate',{exact:true})).toBeVisible();
+ await page.reload();await page.getByRole('button',{name:/Locale di verifica/}).click();await expect(page.getByLabel('Report Attività')).toHaveValue('Testo rivisto, nessuna vendita.');
+ await page.getByRole('button',{name:'Completa report'}).click();await expect(page.locator('.output-panel .badge')).toHaveText('Completato');
+});
+test('questionario condizionale e dati conservati cambiando modalità',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();await page.getByRole('button',{name:'Domande guidate',exact:true}).click();
+ await page.getByLabel("Come è stata l'affluenza?",{exact:true}).selectOption('Alta nella prima metà');
+ await page.getByLabel("L'affluenza è cambiata in modo significativo?",{exact:true}).selectOption('È diminuita');await page.getByLabel('A che ora è iniziato il calo?',{exact:true}).fill('21:30');
+ await page.getByLabel("L'affluenza è cambiata in modo significativo?",{exact:true}).selectOption('No');await expect(page.getByLabel('A che ora è iniziato il calo?',{exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'Automatica',exact:true}).click();await page.getByRole('button',{name:'Manuale',exact:true}).click();await page.getByRole('button',{name:'Genera',exact:true}).click();await expect(page.getByLabel('Report Attività')).not.toHaveValue(/21:30/);await expect(page.getByLabel('Report Attività')).toHaveValue(/prima metà/);
+});
+test('offline dopo precache e riapertura archivio',async({page,context})=>{
+ await page.goto('/');await page.evaluate(async()=>{await navigator.serviceWorker.ready;});await page.reload();await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();await page.getByLabel('Nome del locale').fill('Offline test');await page.getByPlaceholder('Affluenza, andamento').fill('Nessuna vendita.');await expect(page.getByText('Modifiche salvate',{exact:true})).toBeVisible();
+ await context.setOffline(true);await page.reload();await page.getByRole('button',{name:/Offline test/}).click();await page.getByRole('button',{name:'Genera',exact:true}).click();await expect(page.getByLabel('Report Attività')).toHaveValue(/Non sono state registrate vendite/);await context.setOffline(false);
+});
+test('importa una risposta senza titoli conservando l’originale',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();await page.getByRole('button',{name:'Importa report dall’AI'}).click();await page.getByLabel('Risposta originale AI').fill('Testo senza intestazioni');await page.getByRole('button',{name:'Importa e salva'}).click();await expect(page.getByText('I titoli non sono stati riconosciuti.',{exact:false})).toBeVisible();await page.getByRole('dialog').getByLabel('Attività',{exact:true}).fill('Testo assegnato.');await page.getByRole('button',{name:'Importa e salva'}).click();await expect(page.getByLabel('Report Attività')).toHaveValue('Testo assegnato.');
+});
+test('nessun overflow su home, editor e impostazioni',async({page},info)=>{
+ await page.goto('/');await expect(page.getByRole('heading',{name:/Ploom Reportage/})).toBeVisible();await page.screenshot({path:`tmp/qa/home-${info.project.name}.png`,fullPage:true});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();await page.screenshot({path:`tmp/qa/editor-${info.project.name}.png`,fullPage:true});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.locator('nav:visible').getByRole('button',{name:'Impostazioni',exact:true}).click();await page.getByRole('button',{name:'Scuro',exact:true}).click();await page.screenshot({path:`tmp/qa/settings-${info.project.name}.png`,fullPage:true});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+test('eliminare il report aperto non lo fa riapparire entrando in Nuovo',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();await page.getByLabel('Nome del locale').fill('Da eliminare');await page.locator('nav:visible').getByRole('button',{name:'Archivio',exact:true}).click();
+ page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Elimina Da eliminare',exact:true}).click();await expect(page.getByRole('button',{name:'Elimina Da eliminare',exact:true})).toHaveCount(0);
+ await page.locator('nav:visible').getByRole('button',{name:/^Nuovo(?: report)?$/}).click();await expect(page.getByLabel('Nome del locale')).toHaveValue('');
+});
+test('verifica provider e blocco gratuito senza trasmettere il prompt',async({page})=>{
+ let generations=0;await page.route('http://127.0.0.1:8787/api/provider',async route=>{const data=route.request().postDataJSON();if(data.action==='generate')generations++;await route.fulfill({json:data.action==='models'?{models:['test-model']}:{text:'### Attività\nRisposta simulata.',tokens:10}});});
+ await page.goto('/');await page.locator('nav:visible').getByRole('button',{name:'Providers',exact:true}).click();await page.getByText('Collegamento al backend',{exact:true}).click();await page.getByLabel('Indirizzo del backend').fill('http://127.0.0.1:8787');await page.getByLabel('Codice di accesso del backend').fill('fake-test-access');
+ const card=page.locator('.provider-card').filter({has:page.getByRole('heading',{name:'Google Gemini',exact:true})});await card.getByLabel('Chiave API personale').fill('fake-api-test-key');await card.getByRole('button',{name:'Collega',exact:true}).click();await expect(card.getByText('Collegato',{exact:true})).toBeVisible();await card.getByRole('combobox',{name:'Modello',exact:true}).selectOption('test-model');
+ await page.locator('nav:visible').getByRole('button',{name:/^Nuovo(?: report)?$/}).click();await page.getByPlaceholder('Affluenza, andamento').fill('Nessuna vendita.');await page.getByRole('button',{name:'Automatica',exact:true}).click();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Genera',exact:true}).click();await expect(page.getByRole('alert')).toContainText('gratuità');expect(generations).toBe(0);await expect(page.getByPlaceholder('Affluenza, andamento')).toHaveValue('Nessuna vendita.');
+});
+test('esporta PDF e backup senza credenziali',async({page},info)=>{
+ test.skip(info.project.name!=='desktop','Un solo PDF di verifica');
+ await page.goto('/');await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();await page.getByLabel('Nome del locale').fill('Esempio dimostrativo · Verifica PDF');await page.getByRole('button',{name:'Importa report dall’AI'}).click();
+ const paragraph='Questo è un testo dimostrativo per verificare l’esportazione. L’attività è descritta con accenti, apostrofi e una quantità esplicita: 21:30. Non rappresenta una serata reale. ';
+ await page.getByLabel('Risposta originale AI').fill(['Attività','Prodotto','Format e Experience'].map(title=>'### '+title+'\n'+paragraph.repeat(8)).join('\n\n'));await page.getByRole('button',{name:'Importa e salva'}).click();await page.getByText('Esporta e importa',{exact:true}).click();
+ const pdfPromise=page.waitForEvent('download');await page.getByRole('button',{name:'PDF',exact:true}).click();await (await pdfPromise).saveAs('tmp/qa/report-verifica.pdf');
+ await page.locator('nav:visible').getByRole('button',{name:'Impostazioni',exact:true}).click();await page.getByRole('button',{name:'Backup e privacy',exact:true}).click();const backupPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Esporta backup',exact:true}).click();const dl=await backupPromise;await dl.saveAs('tmp/qa/backup-verifica.json');
+});
+
+test('tutorial riprendibile e Airtable con il testo aggiornato',async({page},info)=>{
+ await page.goto('/');await expect(page.getByRole('link',{name:'Apri modulo Airtable'})).toHaveAttribute('href',/airtable.com/);
+ await page.locator('nav:visible').getByRole('button',{name:'Providers',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Le tue AI'})).toBeVisible();await page.screenshot({path:'tmp/qa/providers-'+info.project.name+'.png',fullPage:true});
+ await page.getByRole('button',{name:'Tutorial guidato · Claude'}).click();await page.getByRole('button',{name:'Avanti',exact:true}).click();await expect(page.getByRole('dialog')).toContainText('Claude Platform');
+ await page.getByRole('button',{name:'Chiudi',exact:true}).click();await page.reload();await page.locator('nav:visible').getByRole('button',{name:'Providers',exact:true}).click();await page.getByRole('button',{name:'Riprendi tutorial · Claude'}).click();await expect(page.getByRole('dialog')).toContainText('Passaggio 2 di 6');await page.getByRole('button',{name:'Chiudi',exact:true}).click();
+ await page.locator('nav:visible').getByRole('button',{name:/^Nuovo(?: report)?$/}).click();await page.getByPlaceholder('Affluenza, andamento').fill('Nessuna vendita.');await page.getByRole('button',{name:'Genera',exact:true}).click();await page.getByLabel('Report Attività').fill('Nota aggiornata: A&B.');
+ const href=await page.getByRole('link',{name:'Apri Airtable precompilato'}).getAttribute('href');expect(new URL(href!).searchParams.get("prefill_Altre note sull'attività")).toBe('Nota aggiornata: A&B.');
+ await expect(page.getByRole('link',{name:'Apri Airtable precompilato'})).toHaveAttribute('target','_blank');
+});
