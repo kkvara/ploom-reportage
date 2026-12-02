@@ -30,3 +30,12 @@ it('riunisce i conteggi dettati e conserva il giudizio negativo',()=>{
  expect(t.attivita).toBe('Il bilancio registrato è di 12 contatti, 1 trial e 0 vendite.');
  expect(t.prodotto).toContain('non è piaciuto molto a due persone');
 });
+
+it('varia le osservazioni e conserva la successione indicata nel testo',()=>{
+ const r=newReport(defaultSettings);
+ r.notes.format='A fine serata alcuni si sono avvicinati spontaneamente al desk.';
+ const first=generateLocal(r,defaultSettings).text.format;
+ r.variant++;const second=generateLocal(r,defaultSettings).text.format;
+ expect(first).toContain('A fine serata');expect(second).toContain('A fine serata');
+ expect(first).not.toBe(second);
+});

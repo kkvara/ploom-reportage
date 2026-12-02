@@ -51,4 +51,4 @@ export const correctionSchema=z.object({id:z.string(),date:z.string(),reportId:z
 export type Correction=z.infer<typeof correctionSchema>;
 export const backupSchema=z.object({format:z.literal('report-assistant'),version:z.literal(1),exportedAt:z.string(),reports:z.array(reportSchema).max(5000),settings:settingsSchema.optional(),corrections:z.array(correctionSchema).max(5000).default([]),usage:z.array(usageSchema).max(10000).default([])});
 export const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
-export const ENGINE_VERSION='1.1.0';
+export const ENGINE_VERSION='1.2.0';

@@ -32,9 +32,9 @@ test('eliminare il report aperto non lo fa riapparire entrando in Nuovo',async({
  await page.locator('nav:visible').getByRole('button',{name:/^Nuovo(?: report)?$/}).click();await expect(page.getByLabel('Nome del locale')).toHaveValue('');
 });
 test('verifica provider e blocco gratuito senza trasmettere il prompt',async({page})=>{
- let generations=0;await page.route('http://127.0.0.1:8787/api/provider',async route=>{const data=route.request().postDataJSON();if(data.action==='generate')generations++;await route.fulfill({json:data.action==='models'?{models:['test-model']}:{text:'### Attività\nRisposta simulata.',tokens:10}});});
+ let generations=0;await page.route('http://127.0.0.1:8787/api/provider',async route=>{const data=route.request().postDataJSON();if(data.action==='generate')generations++;await route.fulfill({json:data.action==='models'?{models:['gemini-3.5-flash-lite']}:{text:'### Attività\nRisposta simulata.',tokens:10}});});
  await page.goto('/');await page.locator('nav:visible').getByRole('button',{name:'Providers',exact:true}).click();await page.getByText('Collegamento al backend',{exact:true}).click();await page.getByLabel('Indirizzo del backend').fill('http://127.0.0.1:8787');await page.getByLabel('Codice di accesso del backend').fill('fake-test-access');
- const card=page.locator('.provider-card').filter({has:page.getByRole('heading',{name:'Google Gemini',exact:true})});await card.getByLabel('Chiave API personale').fill('fake-api-test-key');await card.getByRole('button',{name:'Collega',exact:true}).click();await expect(card.getByText('Collegato',{exact:true})).toBeVisible();await card.getByRole('combobox',{name:'Modello',exact:true}).selectOption('test-model');
+ const card=page.locator('.provider-card').filter({has:page.getByRole('heading',{name:'Google Gemini',exact:true})});await card.getByLabel('Chiave API personale').fill('fake-api-test-key');await card.getByRole('button',{name:'Collega',exact:true}).click();await expect(card.getByText('Collegato',{exact:true})).toBeVisible();await card.getByRole('combobox',{name:'Modello',exact:true}).selectOption('gemini-3.5-flash-lite');
  await page.locator('nav:visible').getByRole('button',{name:/^Nuovo(?: report)?$/}).click();await page.getByPlaceholder('Affluenza, andamento').fill('Nessuna vendita.');await page.getByRole('button',{name:'Automatica',exact:true}).click();page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Genera',exact:true}).click();await expect(page.getByRole('alert')).toContainText('gratuità');expect(generations).toBe(0);await expect(page.getByPlaceholder('Affluenza, andamento')).toHaveValue('Nessuna vendita.');
 });
 test('esporta PDF e backup senza credenziali',async({page},info)=>{
@@ -55,4 +55,13 @@ test('tutorial riprendibile e Airtable con il testo aggiornato',async({page},inf
  await page.locator('nav:visible').getByRole('button',{name:/^Nuovo(?: report)?$/}).click();await page.getByPlaceholder('Affluenza, andamento').fill('Nessuna vendita.');await page.getByRole('button',{name:'Genera',exact:true}).click();await page.getByLabel('Report Attività').fill('Nota aggiornata: A&B.');
  const href=await page.getByRole('link',{name:'Apri Airtable precompilato'}).getAttribute('href');expect(new URL(href!).searchParams.get("prefill_Altre note sull'attività")).toBe('Nota aggiornata: A&B.');
  await expect(page.getByRole('link',{name:'Apri Airtable precompilato'})).toHaveAttribute('target','_blank');
+});
+
+test('prompt esterno breve e skill scaricabile',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();
+ await page.getByPlaceholder('Affluenza, andamento').fill('Postazione ben visibile.');
+ await page.getByLabel('Cosa vuoi ottenere?').selectOption('prompt');await page.getByRole('button',{name:'Genera',exact:true}).click();
+ await expect(page.getByText('NON DIMENTICARE DI MANDARGLI LA SKILL!')).toBeVisible();
+ await expect(page.getByLabel('Prompt per AI')).toHaveValue(/skill allegata/);
+ const downloading=page.waitForEvent('download');await page.getByRole('button',{name:'Scarica skill'}).click();expect((await downloading).suggestedFilename()).toBe('SKILL.md');
 });

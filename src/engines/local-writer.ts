@@ -1,3 +1,4 @@
+import {describeSelection} from './observations';
 import {sections,titles,emptyText,type Report,type Settings,type Question,type Answer,type SectionText,type Section} from '../types';
 import {effectiveAnswers,visibleQuestions,isAnswered,isUnknown,checkAnswers} from './questionnaire';
 import {extractEvidence} from './evidence';
@@ -30,11 +31,12 @@ function composeAnswer(q:Question,v:Answer,a:Record<string,Answer>,s:Settings,va
  }
  if(q.id==='referenze')return (Array.isArray(v)?v:[]).filter(x=>!isUnknown(x)).map(ref=>{
    const feedback=a['ref_'+ref];const name=ref==='Altro'?a.referenze__other:ref;
-   return name?(feedback?`Per ${name}, il riscontro riportato è il seguente: ${extractEvidence(readable(feedback),'prodotto').map(e=>formalize(developEvidence(e,variant,s.length).text,s)).join(' ')}`:`È stata citata la referenza ${name}; il contenuto del feedback non è stato specificato.`):'';
+   return name?(feedback&&readable(feedback).trim()&&!isUnknown(feedback)?`Per ${name}, il riscontro riportato è il seguente: ${extractEvidence(readable(feedback),'prodotto').map(e=>formalize(developEvidence(e,variant,s.length).text,s)).join(' ')}`:`È stata citata la referenza ${name}.`):'';
  }).filter(Boolean).join(' ');
  const display=Array.isArray(v)?v.filter(x=>!isUnknown(x)&&x!=='Altro').join(', '):readable(v);
  const other=a[q.id+'__other'];const value=[display==='Altro'?'':display,other?readable(other):''].filter(Boolean).join(', ');
  if(!value)return '';
+ const selection=describeSelection(q.id,v,s.length,variant);if(selection)return selection;
  const known:Record<string,string>={
   orario_calo:`Il calo dell'affluenza è iniziato alle ore ${value}.`,orario_aumento:`L'aumento dell'affluenza è iniziato alle ore ${value}.`,
   meteo:`Tra le condizioni ambientali osservate sono stati segnalati: ${value.toLocaleLowerCase('it')}.`,
@@ -71,7 +73,7 @@ export function generateLocal(r:Report,s:Settings):{text:SectionText;warnings:st
   }
  }else{
   const a=effectiveAnswers(r.questionnaire,r.answers);warnings.push(...checkAnswers(r.questionnaire,r.answers));
-  const relations=guidedRelations(a,s.length);
+  const relations=guidedRelations(a,s.length,r.variant);
   for(const section of sections){const sentences=unique(visibleQuestions(r.questionnaire,r.answers).filter(q=>q.section===section&&isAnswered(a[q.id])).map(q=>composeAnswer(q,a[q.id],a,s,r.variant)).filter(Boolean));
    text[section]=composeParagraphs([...sentences,...relations[section]],s.length);
   }

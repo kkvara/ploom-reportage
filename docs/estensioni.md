@@ -19,8 +19,8 @@ Per aggiungere categorie estendere `sections`, `titles`, gli schemi, le viste e 
 5. Aggiungere test con mock per successo, autenticazione, quota, timeout e risposta non valida.
 6. Verificare con documentazione ufficiale le capacità del modello. Non assumere che un abbonamento chatbot copra le API.
 
-Contratto backend: `POST /api/provider` con provider, azione `models`/`generate`, apiKey, modello e prompt; header Authorization con codice del gateway. Risposta: `{models, moreAvailable}` oppure `{text,tokens}`. Destinazioni e percorsi non provengono mai liberamente dall'utente. Le chiavi sono mantenute nel modulo client e inoltrate per la singola richiesta; nessuna persistenza server.
+Contratto backend: `POST /api/provider` con provider, azione `models`/`generate`, apiKey, modello e prompt; header Authorization solo per istanze configurate con codice privato. Risposta: `{models, moreAvailable}` oppure `{text,tokens}`. Destinazioni e percorsi non provengono mai liberamente dall'utente. Le chiavi sono mantenute nel modulo client e inoltrate per la singola richiesta; nessuna persistenza server.
 
 Non estendere il gateway a URL arbitrari. Per Ollama o LM Studio progettare un adapter locale distinto con origini e permessi appropriati; la presenza di un computer non può diventare requisito della modalità locale su smartphone.
 
-Per OAuth, multiutenza e credenziali persistenti serve un progetto di autenticazione/cifratura dedicato. L'attuale codice di accesso è destinato all'istanza personale, non è un sistema di account cloud.
+Per OAuth, multiutenza e credenziali persistenti serve un progetto di autenticazione/cifratura dedicato. Le istanze private possono richiedere un codice condiviso.

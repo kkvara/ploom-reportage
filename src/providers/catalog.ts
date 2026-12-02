@@ -5,6 +5,12 @@ export const providers:Record<ProviderId,{name:string;letter:string;description:
  openai:{name:'OpenAI',letter:'O',description:'API personali. L’abbonamento ChatGPT non include automaticamente le API.',keys:'https://platform.openai.com/api-keys',docs:'https://developers.openai.com/api/docs',privacy:'https://openai.com/policies/privacy-policy/',billing:'https://platform.openai.com/settings/organization/billing/overview'},
  anthropic:{name:'Claude',letter:'C',description:'Modelli Anthropic con credenziali API personali.',keys:'https://platform.claude.com/',docs:'https://platform.claude.com/docs',privacy:'https://www.anthropic.com/legal/privacy',billing:'https://platform.claude.com/'}
 };
+export const recommended:Record<ProviderId,string[]>={
+ gemini:['gemini-3.5-flash-lite','gemini-3.8-flash'],
+ groq:['openai/gpt-oss-20b','openai/gpt-oss-120b'],
+ openai:['gpt-5.4-mini','gpt-5.4'],
+ anthropic:['claude-haiku-5-5','claude-sonnet-5-5']
+};
 export const tutorialSteps=[
  {title:'La tua chiave personale',body:'Una chiave API permette a questa app di inviare richieste al tuo provider. È come una password: non condividerla. La modalità locale funziona anche senza.'},
  {title:'Accedi al provider',body:'Apri la pagina ufficiale e accedi o crea un account. L’account del chatbot e l’accesso API possono avere condizioni diverse.'},

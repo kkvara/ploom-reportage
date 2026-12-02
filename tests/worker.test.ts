@@ -13,3 +13,21 @@ describe('Gateway senza credenziali reali',()=>{
  it('distingue gli errori di rete dai timeout senza ripetere la richiesta',async()=>{const fetch=vi.fn().mockRejectedValue(new Error('secret'));vi.stubGlobal('fetch',fetch);expect(await (await worker.fetch(request(),env)).json()).toEqual({error:'temporary'});expect(fetch).toHaveBeenCalledTimes(1);});
  it('elenca i modelli Gemini capaci di generare testo',async()=>{vi.stubGlobal('fetch',vi.fn().mockResolvedValue(Response.json({models:[{name:'models/a',supportedGenerationMethods:['generateContent']},{name:'models/b',supportedGenerationMethods:['embedContent']}]})));expect(await (await worker.fetch(request({provider:'gemini',action:'models'}),env)).json()).toEqual({models:['a'],moreAvailable:false});});
 });
+
+it('la versione pubblica verifica le chiavi personali senza codice e mantiene il limite',async()=>{
+ const fetch=vi.fn().mockResolvedValue(Response.json({data:[{id:'openai/gpt-oss-20b'}]}));
+ vi.stubGlobal('fetch',fetch);
+ const r=await worker.fetch(request({action:'models'},undefined,''),{...env,PUBLIC_BYOK:'true',APP_ACCESS_TOKEN:''});
+ expect(await r.json()).toMatchObject({models:['openai/gpt-oss-20b']});
+ expect((await worker.fetch(request(),{...env,PUBLIC_BYOK:'true',RATE_LIMITER:undefined})).status).toBe(503);
+});
+it.each([
+ ['anthropic','claude-haiku-5-5','https://api.anthropic.com/v1/messages',{content:[{type:'text',text:'Attività'}]}],
+ ['openai','gpt-5.4-mini','https://api.openai.com/v1/chat/completions',{choices:[{message:{content:'Attività'}}]}],
+ ['groq','openai/gpt-oss-20b','https://api.groq.com/openai/v1/chat/completions',{choices:[{message:{content:'Attività'}}]}],
+] as const)('inoltra il modello %s e legge il testo restituito',async(provider,model,url,result)=>{
+ const fetch=vi.fn().mockResolvedValue(Response.json(result));vi.stubGlobal('fetch',fetch);
+ expect(await (await worker.fetch(request({provider,model}),env)).json()).toMatchObject({text:'Attività'});
+ expect(fetch.mock.calls[0][0]).toBe(url);
+ expect(JSON.parse(fetch.mock.calls[0][1].body).model).toBe(model);
+});

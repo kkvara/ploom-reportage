@@ -59,16 +59,9 @@ React, TypeScript, Vite, Tailwind, Lucide, Dexie, Zod, jsPDF, Vitest e Playwrigh
 
 La modalità locale non richiede account, backend o credenziali. Le API richiedono un Worker configurato e chiavi personali. Nessuna chiave dello sviluppatore è inclusa.
 
-1. Configurare `worker/wrangler.jsonc` con le origini esatte autorizzate. Nessun wildcard.
-2. Eseguire `npx wrangler login` sul proprio computer.
-3. Creare un segreto lungo e casuale con `npx wrangler secret put APP_ACCESS_TOKEN --config worker/wrangler.jsonc`; il comando chiede il valore senza inserirlo nel repository.
-4. Eseguire `npm run worker:deploy`.
-5. In **Providers → Collegamento al backend**, inserire URL HTTPS e codice di accesso del Worker.
-6. Collegare la chiave personale e scegliere un modello testuale compatibile tra quelli effettivamente restituiti.
+Nell’app pubblicata il Worker è già configurato. Aprire **Providers**, collegare la propria chiave e verificare il modello preselezionato. La chiave resta nella memoria della sessione. Il Worker applica limiti per indirizzo IP e inoltra solo agli endpoint dei provider supportati.
 
-Per il backend locale: copiare `worker/.dev.vars.example` in `worker/.dev.vars`, impostare un codice di test e avviare `npm run worker:dev`. Il file reale è ignorato da Git. Non inserire chiavi API nei file di configurazione: vengono fornite dalla UI e tenute soltanto nella memoria della sessione.
-
-Il codice del Worker è adatto a un'istanza personale. Un servizio pubblico multiutente richiede autenticazione individuale e protezioni di abuso ulteriori. L'origin check e il rate limiting non sono una sostituzione dell'autenticazione. Il limite Cloudflare è approssimativo per punto di presenza, non un tetto finanziario globale.
+Per un’istanza personale configurare le origini in `worker/wrangler.jsonc`, eseguire `npx wrangler login` e `npm run worker:deploy`, quindi indicare il nuovo URL in **Collegamento al backend**. Per richiedere un codice condiviso impostare `PUBLIC_BYOK` su `"false"` e configurare il segreto `APP_ACCESS_TOKEN` con Wrangler. Per sviluppo locale usare `npm run worker:dev`.
 
 **Solo servizi gratuiti** è attivo inizialmente. Gli endpoint implementati non attestano la gratuità del progetto/modello: in questa modalità la generazione API è quindi bloccata. La verifica della chiave legge i modelli, senza generare testo. Per autorizzare richieste potenzialmente fatturabili, disattivare esplicitamente la preferenza dopo avere controllato la console del provider. Non ci sono retry o fallback automatici.
 

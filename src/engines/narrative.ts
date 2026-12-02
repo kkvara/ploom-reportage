@@ -1,3 +1,4 @@
+import {reportObservation} from './observations';
 import type {Settings,Answer,Question} from '../types';
 import {narrateEvidence,type Evidence} from './evidence';
 type Point={text:string;recognized:boolean;development?:string};
@@ -6,6 +7,32 @@ const point=(text:string,development?:string):Point=>({text,recognized:true,deve
 // Whole-clause recognition: unknown qualifiers and quantities prevent a match.
 function recognize(e:Evidence,variant:number):Point{
  const input=e.source.replace(/[.;!]$/,'').replace(/’/g,"'").trim();let m:RegExpMatchArray|null;
+ // Keep the speaker, strength and scope of each reported opinion.
+ const comment=input.match(/^(un partecipante|una partecipante|una persona|due persone|alcuni partecipanti|alcune persone|diversi partecipanti|molti partecipanti) (ha|hanno) (?:detto|riferito|spiegato) che (.+)$/i);
+ if(comment){
+  const attributed=variant%2?'riferito':'osservato';
+  return point(cap(comment[1])+' '+comment[2]+' '+attributed+' che '+comment[3]+'.');
+ }
+ const timing=input.match(/^(?:abbiamo iniziato|abbiamo cominciato|inizio attività) (alle|verso le|intorno alle) (\d{1,2}(?:[:.]\d{2})?)(.*)$/i);
+ if(timing)return point((variant%2?'L’attività ha preso avvio ':'Il team ha iniziato l’attività ')+timing[1]+' '+timing[2]+timing[3]+'.');
+ const topic=input.match(/^(?:ci (?:hanno chiesto|chiedevano)|alcuni (?:ci )?hanno chiesto) (?:come|se|quanto|dove|perché)\s+.+$/i);
+ if(topic){
+  const question=input.replace(/^(?:ci (?:hanno chiesto|chiedevano)|alcuni (?:ci )?hanno chiesto) /i,'');
+  const lead=/^alcuni/i.test(input)?'Alcuni interlocutori hanno chiesto ':variant%2?'Al team è stato chiesto ':'Tra le domande raccolte è emerso questo punto: ';
+  return point(lead+question+'.');
+ }
+ const preference=input.match(/^(a (?:una persona|due persone|un partecipante|una partecipante|molti|pochi|diversi partecipanti|qualcuno)) (non )?(è piaciut[oa]|piaceva) (molto |particolarmente )?(.+)$/i);
+ if(preference){
+  const [,audience,negative,verb,degree,subject]=preference;
+  const feedback=(negative??'')+verb.toLowerCase();
+  return point('Per quanto riguarda '+subject+', '+feedback+(degree?' '+degree.trim():'')+' '+audience+'.');
+ }
+ const observed=reportObservation(input,variant);if(observed)return observed;
+ const phase=input.match(/^(all'inizio|inizialmente|nella prima metà|nella seconda metà|a fine serata|dopo la partita|prima della partita)[,:]? (.+)$/i);
+ if(phase){
+  const inner=recognize({...e,source:phase[2]},variant);
+  if(inner.recognized)return point(cap(phase[1])+', '+inner.text.charAt(0).toLowerCase()+inner.text.slice(1));
+ }
  if(/^(?:tanta|molta) gente,? (?:ma |però )?pochi (?:si fermavano|si sono fermati)$/i.test(input))return point('A un’affluenza elevata si è accompagnata una disponibilità limitata a fermarsi per interagire.','La presenza numerosa di persone e la partecipazione al dialogo hanno mostrato due andamenti distinti: l’affluenza non si è tradotta in un coinvolgimento altrettanto ampio.');
  const base=narrateEvidence({...e,source:input},variant);
  if(base.recognized){
@@ -14,7 +41,6 @@ function recognize(e:Evidence,variant:number):Point{
   if(/ricambio|rotazione/i.test(input)&&/lento|lenta|quasi assente/i.test(input))return {...base,development:'La composizione dei tavoli ha mostrato una continuità, con un avvicendamento limitato della clientela nel periodo osservato.'};
   return base;
  }
- if((m=input.match(/^(all'inizio|inizialmente|nella prima metà|nella seconda metà|a fine serata)[,:]? (.+)$/i))){const inner=narrateEvidence({...e,source:m[2]},variant);if(inner.recognized)return {...inner,text:`${cap(m[1])}, ${inner.text.charAt(0).toLowerCase()+inner.text.slice(1)}`};}
  if((m=input.match(/^(?:dopo le|verso le|dalle) (\d{1,2}(?::\d{2})?)( circa)?[,:]? (?:calo(?: dell'affluenza)?|affluenza in calo)$/i)))return point(`${/^dopo/i.test(input)?'Dopo le':/^verso/i.test(input)||m[2]?'Intorno alle':'Dalle'} ${m[1]}, l’affluenza si è ridotta.`);
  if(/^(?:poco ricambio(?: (?:dei )?tavoli)?|tavoli con poco ricambio)$/i.test(input))return point('Il ricambio della clientela ai tavoli è stato limitato.','La composizione dei tavoli è cambiata poco nel periodo osservato.');
  if((m=input.match(/^(?:tavoli occupati dalle stesse persone|le stesse persone ai tavoli)(?: (per (?:quasi )?tutta la serata|a lungo))?$/i)))return point(`I tavoli sono rimasti occupati dalle stesse persone${m[1]?' '+m[1]:''}.`);
@@ -48,6 +74,13 @@ function recognize(e:Evidence,variant:number):Point{
 }
 export function polishDictation(raw:string){
  return raw.replace(/^(?:sull'attività|sull’attività) c'è da dire che,?\s*/i,'')
+  .replace(/^ma comunque,?\s+/i,'').replace(/^quindi comunque,?\s+/i,'Di conseguenza, ')
+  .replace(/\bpochissimi tavoli da ingaggiare\b/gi,'pochissimi tavoli disponibili al primo contatto')
+  .replace(/\bstavamo davanti al locale\b/gi,'il team si trovava davanti al locale')
+  .replace(/\babbiamo notato che\b/gi,'il team ha osservato che')
+  .replace(/\bci hanno chiesto\b/gi,'hanno chiesto al team')
+  .replace(/\bci hanno detto che\b/gi,'hanno riferito al team che')
+  .replace(/\bnon avevano mai provato il dispositivo\b/gi,'non avevano avuto precedenti esperienze di prova con il dispositivo')
   .replace(/^sul fronte del prodotto,? invece,?\s*/i,'')
   .replace(/all'inizio,\s*nella prima parte,\s*nella prima metà dell'attività,?/gi,'nella prima metà dell’attività,')
   .replace(/\b(?:c'era|c’era) (?:tanta|molta) gente\b/gi,'si è registrata un’affluenza elevata')
@@ -66,7 +99,12 @@ export function developEvidence(e:Evidence,variant:number,length:Settings['lengt
  if(direct.recognized)return {...direct,text:direct.text+(length!=='breve'&&direct.development&&!e.uncertain?' '+direct.development:'')};
  // Do not separate uncertain or causal statements: the scope must survive.
  if(!e.uncertain&&!/\b(perché|quindi|perciò|siccome|dato che)/i.test(e.source)){
-  const clauses=e.source.split(/,\s+(?!ma\b|però\b|mentre\b)/i);
+  const contrast=e.source.split(/,?\s+(?:ma|però)\s+/i);
+  if(contrast.length===2){
+   const [first,second]=contrast.map(source=>recognize({...e,source},variant));
+   if(first.recognized&&second.recognized)return point(cap(first.text.replace(/[.!;]$/,''))+', ma '+second.text.charAt(0).toLowerCase()+second.text.slice(1));
+  }
+  const clauses=e.source.split(/,\s+(?!ma\b|però\b|mentre\b)|\s+e\s+/i);
   if(clauses.length>1){
    const points=clauses.map(source=>recognize({...e,source},variant));
    if(points.every(item=>item.recognized))return point(points.map(item=>cap(item.text)+(length==='esteso'&&item.development?' '+item.development:'')).join(' '));
@@ -92,13 +130,19 @@ export function guidedOpening(q:Question,v:Answer,stock:Question|undefined,lengt
  if(length==='breve'||variant%2===1||!stock||JSON.stringify(q.templates)!==JSON.stringify(stock.templates))return '';
  return guidedNarratives[q.id]?.[String(v)]??'';
 }
-export function guidedRelations(a:Record<string,Answer>,length:Settings['length']){
+export function guidedRelations(a:Record<string,Answer>,length:Settings['length'],variant=0){
  if(length==='breve')return {attivita:[],prodotto:[],format:[]} as Record<string,string[]>;
  const result:Record<string,string[]>={attivita:[],prodotto:[],format:[]};
  const aspects=Array.isArray(a.caratteristiche)?a.caratteristiche:[];
  if(aspects.some(x=>['Design','Colorazioni'].includes(x))&&aspects.some(x=>['Applicazione','Autonomia','Durata della sessione'].includes(x)))result.prodotto.push('I commenti hanno riguardato sia l’aspetto estetico del dispositivo sia le sue funzioni d’uso, offrendo riscontri su dimensioni diverse del prodotto.');
  const places=Array.isArray(a.luogo)?a.luogo:[];
  if(places.includes('Ai tavoli')&&places.includes('Presso il desk'))result.format.push('Lo svolgimento ha coinvolto due spazi distinti: i tavoli e la postazione dedicata. L’esperienza è stata quindi distribuita tra il contatto presso le sedute e l’attività al desk.');
+ if(a.affluenza==='Sempre alta'&&(a.ricambio==='Lento'||a.ricambio==='Quasi assente'))result.attivita.push(variant%2?'Pur con una presenza numerosa nel locale, le persone sedute ai tavoli sono cambiate poco durante l’attività.':'L’elevata affluenza si è accompagnata a un avvicendamento limitato: la sala era frequentata, mentre la composizione dei tavoli variava poco.');
+ if(a.affluenza==='Alta nella prima metà'&&a.variazione==='È diminuita')result.attivita.push(variant%2?'Il quadro della serata comprende quindi una prima fase molto frequentata e una successiva riduzione delle presenze.':'La concentrazione di persone della prima metà va letta insieme al calo osservato nel corso dell’attività.');
+ if(aspects.includes('Impugnatura')&&aspects.includes('Design'))result.prodotto.push('Sul piano più concreto, gli interlocutori hanno preso in considerazione sia la forma del dispositivo sia il modo in cui si tiene in mano.');
+ if(aspects.includes('Autonomia')&&aspects.includes('Durata della sessione'))result.prodotto.push('Le osservazioni sulla durata hanno riguardato due aspetti distinti: l’autonomia complessiva del dispositivo e il tempo a disposizione per la singola sessione.');
+ const materials=Array.isArray(a.materiali)?a.materiali:[];
+ if(materials.includes('Foto Polaroid')&&materials.includes('Pochette')&&materials.includes('Body Mist'))result.format.push(variant%2?'Il format ha riunito la componente fotografica della Polaroid e i materiali dedicati all’experience, con Body Mist e pochette presenti nello stesso allestimento.':'Accanto alla parte fotografica, l’allestimento prevedeva una componente dedicata ai due articoli del format, il Body Mist e la pochette.');
  return result;
 }
 // Add supported explanations, not invented outcomes. Respect user-customized

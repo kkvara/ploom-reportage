@@ -23,3 +23,21 @@ describe('Fedeltà del motore',()=>{
  it('non tratta un frammento di parola come voce del dizionario',()=>{const s=settings(),r=newReport(s);s.dictionary=[{from:'alta',to:'elevata'}];r.notes.attivita='La scelta è stata esaltante, ma non per tutti.';expect(generateLocal(r,s).text.attivita).toContain('esaltante');});
  it('rifiuta configurazioni con cicli o identificativi duplicati',()=>{const q=settings().questionnaire[0];expect(()=>questionnaireSchema.parse([q,q])).toThrow();expect(()=>questionnaireSchema.parse([{...q,condition:{questionId:q.id,value:'Sì'}}])).toThrow();});
 });
+
+it('il prompt da copiare rimanda alla skill allegata e quello API include il testo attivo',()=>{
+ const s=structuredClone(defaultSettings),r=newReport(s);
+ s.skills[0].markdown='Istruzioni personali di prova';
+ r.notes.attivita='Alcuni partecipanti conoscevano già Ploom.';
+ expect(buildPrompt(r,s)).toContain(s.skills[0].markdown);
+ const prompt=buildPrompt(r,s,[],undefined,'attachment');
+ expect(prompt).not.toContain(s.skills[0].markdown);
+ expect(prompt).toContain('skill allegata');
+ expect(prompt).toContain(r.notes.attivita);
+});
+
+it('cita una referenza selezionata senza riempire il commento mancante',()=>{
+ const r=newReport(defaultSettings);
+ r.method='guided';r.answers={feedback:'Sì',referenze:['EVO Gold'],'ref_EVO Gold':'   '};
+ const result=generateLocal(r,defaultSettings).text.prodotto;
+ expect(result).toContain('EVO Gold.');expect(result).not.toContain('specificato');
+});
