@@ -1,0 +1,28 @@
+/* Boreal palette, shared by desktop and installed PWA. */
+:root{--bg:#f5f3fc;--surface:#fff;--text:#29283e;--muted:#716d85;--border:#e3def0;--green:#6550b8;--green-soft:#eee8fb;--hover:#f1eef9;--shadow:0 6px 24px #44306b10;color:var(--text);background:var(--bg)}
+body{background:radial-gradient(ellipse at 92% 6%,#b4e9e84a,transparent 42%),radial-gradient(ellipse at 25% 60%,#d1b3f02e,transparent 60%),var(--bg)}
+.brand-logo{width:50px;height:50px;object-fit:contain;background:white;border-radius:12px;padding:4px}
+.sidebar{background:linear-gradient(170deg,var(--surface) 30%,var(--green-soft))}
+.topbar{background:var(--surface)}
+.avatar{background:#e8ddfa;color:#6550a0}
+.home-title{display:flex;align-items:center;gap:22px;margin:0 0 32px}
+.home-title>img{width:92px;height:92px;object-fit:contain;border-radius:23px;background:#fff;padding:6px;box-shadow:0 5px 25px #624a8b12}
+.home-title h1{font-size:clamp(2rem,4vw,2.8rem);letter-spacing:-1.3px}
+.home-start{position:relative;overflow:hidden;padding:32px;border:1px solid #d6cbeb;border-radius:22px;background:linear-gradient(115deg,#c8b7ed 0%,#d9bce9 42%,#b9dbe9 75%,#b8e4d7 100%);box-shadow:0 8px 30px #77639b12}
+.home-start h2{color:#2c2342;font-size:1.55rem}.home-start p{color:#57496c;margin-top:8px;font-size:.95rem}
+.home-start .button-row{margin-bottom:0;margin-top:24px}.home-start .button.primary{background:#4f397f;color:#fff;min-width:170px}
+.home-start .button.secondary{background:#ffffffb8;border-color:#fff8;color:#403252}
+.home-metrics svg{color:#8a77b0}.segmented{background:var(--green-soft)}
+.airtable-home{display:flex;gap:24px;align-items:center;justify-content:space-between;margin-top:30px;background:linear-gradient(105deg,var(--surface),var(--green-soft));border:1px solid var(--border);border-radius:16px;padding:24px}
+.airtable-brand{display:flex;align-items:center;gap:10px}.airtable-brand img{width:25px;height:25px;object-fit:contain}.airtable-home p{font-size:.85rem;color:var(--muted);margin-top:9px}.airtable-home>.button{flex-shrink:0}
+.airtable-export{background:var(--green-soft);border:1px solid var(--border);border-radius:12px;padding:18px;margin:18px 0}.airtable-export strong{font-size:.9rem}.airtable-export p{font-size:.8rem;margin:10px 0 15px;color:var(--muted)}.airtable-export>.text-btn{display:flex}.airtable-copy-list{display:grid;gap:10px;margin-top:20px}
+.provider-logo{background:#fff!important;border:1px solid var(--border)}.provider-logo img{width:29px;height:29px;object-fit:contain}.provider-logo.groq img{width:37px}.chatbot-icon{width:18px;height:18px;object-fit:contain;background:#fff;border-radius:4px;padding:1px}
+.provider-mini-tutorial{border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:16px;margin:18px 0 20px}.provider-mini-tutorial>strong{font-size:.83rem}.provider-mini-tutorial ol{list-style:decimal;padding-left:19px;margin:10px 0;color:var(--muted);font-size:.8rem;line-height:1.8}.tutorial-button{background:var(--green-soft);color:var(--green);width:100%;margin-top:3px;font-size:.8rem}
+[data-theme=dark]{--bg:#191727;--surface:#242136;--text:#efeafa;--muted:#b5abc9;--border:#403852;--green:#c0a3f2;--green-soft:#39304e;--hover:#332c46;color:var(--text);background:var(--bg)}
+[data-theme=dark] body{background:radial-gradient(ellipse at 90% 5%,#34585a3b,transparent 45%),var(--bg)}
+[data-theme=dark] .button.primary{background:#7954b6;color:#fff}[data-theme=dark] .home-start{background:linear-gradient(115deg,#4d376c,#604069 45%,#344b6a 75%,#335b55);border-color:#665479}
+[data-theme=dark] .home-start h2{color:#fff}[data-theme=dark] .home-start p{color:#e0d3eb}[data-theme=dark] .home-start .button.primary{background:#f0e5ff;color:#46305d}[data-theme=dark] .home-start .button.secondary{background:#352844a6;color:#f2eafb;border-color:#897a9c}
+[data-theme=dark] .segmented{background:var(--green-soft)}[data-theme=dark] .avatar{background:#48365f;color:#d9c2f4}
+@media(max-width:700px){.home-title{gap:15px;margin-bottom:25px}.home-title>img{width:66px;height:66px;border-radius:16px}.home-title h1{font-size:1.9rem;letter-spacing:-1px}.home-start{padding:25px;border-radius:18px}.home-start h2{font-size:1.35rem}.home-start .button-row{gap:10px}.airtable-home{padding:22px;align-items:flex-start;flex-direction:column;gap:18px}.airtable-home>.button{width:100%}.home-footer{align-items:flex-start;flex-direction:column;gap:9px}.airtable-export>.button{width:100%}}
+@media(max-width:380px){.home-title{gap:12px}.home-title>img{width:54px;height:54px}.home-title h1{font-size:1.65rem}}
+@media print{.airtable-export{display:none!important}}
