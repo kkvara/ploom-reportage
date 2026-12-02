@@ -15,13 +15,25 @@ function recognize(e:Evidence,variant:number):Point{
   return base;
  }
  if((m=input.match(/^(all'inizio|inizialmente|nella prima metà|nella seconda metà|a fine serata)[,:]? (.+)$/i))){const inner=narrateEvidence({...e,source:m[2]},variant);if(inner.recognized)return {...inner,text:`${cap(m[1])}, ${inner.text.charAt(0).toLowerCase()+inner.text.slice(1)}`};}
- if((m=input.match(/^(?:dopo le|verso le|dalle) (\d{1,2}(?::\d{2})?)( circa)?[,:]? (?:calo(?: dell'affluenza)?|affluenza in calo)$/i)))return point(`${/^dopo/.test(input)?'Dopo le':/^verso/.test(input)||m[2]?'Intorno alle':'Dalle'} ${m[1]}, l’affluenza si è ridotta.`);
+ if((m=input.match(/^(?:dopo le|verso le|dalle) (\d{1,2}(?::\d{2})?)( circa)?[,:]? (?:calo(?: dell'affluenza)?|affluenza in calo)$/i)))return point(`${/^dopo/i.test(input)?'Dopo le':/^verso/i.test(input)||m[2]?'Intorno alle':'Dalle'} ${m[1]}, l’affluenza si è ridotta.`);
  if(/^(?:poco ricambio(?: (?:dei )?tavoli)?|tavoli con poco ricambio)$/i.test(input))return point('Il ricambio della clientela ai tavoli è stato limitato.','La composizione dei tavoli è cambiata poco nel periodo osservato.');
  if((m=input.match(/^(?:tavoli occupati dalle stesse persone|le stesse persone ai tavoli)(?: (per (?:quasi )?tutta la serata|a lungo))?$/i)))return point(`I tavoli sono rimasti occupati dalle stesse persone${m[1]?' '+m[1]:''}.`);
  if((m=input.match(/^(pochi|molti|alcuni) (?:si fermavano|si sono fermati)(?: (?:a parlare|per parlare))?$/i)))return point(`${cap(m[1])} presenti si sono fermati a dialogare con il team.`);
  if((m=input.match(/^(pochi|molti|alcuni) tavoli (?:disponibili|propensi) (?:a parlare|all'interazione)$/i)))return point(`${cap(m[1])} tavoli si sono mostrati disponibili al dialogo con il team.`);
  if((m=input.match(/^(molti|alcuni|pochi) (non fumatori|fumatori di sigarette tradizionali|fumatori di tabacco trinciato|utilizzatori di tabacco riscaldato)$/i)))return point(`Tra le persone presenti sono stati osservati ${m[1]} ${m[2]}.`);
- if((m=input.match(/^(\d+) (contatti|trial|vendite|vendita)$/i))){const n=Number(m[1]);return point(m[2]==='trial'?`${n===1?'È stato effettuato':'Sono stati effettuati'} ${m[1]} trial.`:`${n===1?'È stat'+(m[2].startsWith('vend')?'a registrata':'o registrato'):'Sono stat'+(m[2].startsWith('vend')?'e registrate':'i registrati')} ${m[1]} ${m[2]}.`);}
+ const parts=input.split(/\s*(?:,\s*(?:e\s+)?|\s+e\s+)\s*/i);
+ const counts=parts.map(part=>part.match(/^(\d+|zero|nessun[ao]?)\s+(contatt[oi]|trial|vendit[ae])$/i));
+ if(counts.every(match=>match!==null)){
+  const items=counts.map(match=>{
+   const amount=/^\d+$/.test(match[1])?match[1]:'0';
+   const unit=match[2].toLowerCase();
+   const singular=Number(amount)===1;
+   const noun=unit==='trial'?'trial':unit.startsWith('contatt')?(singular?'contatto':'contatti'):(singular?'vendita':'vendite');
+   return amount+' '+noun;
+  });
+  const last=items.pop();
+  return point('Il bilancio registrato è di '+(items.length?items.join(', ')+' e ':'')+last+'.');
+ }
  if(/^(?:musica (?:molto |troppo )?alta|volume (?:molto |troppo )?alto)$/i.test(input))return point('Il contesto è stato caratterizzato da un volume elevato della musica.');
  if((m=input.match(/^(?:abbiamo lavorato|attività svolta|format svolto) (al desk|presso il desk|ai tavoli|all'esterno)(?: e (al desk|presso il desk|ai tavoli|all'esterno))?$/i)))return point(`L’attività si è svolta ${m[1]}${m[2]?' e '+m[2]:''}.`);
  if(/^(?:desk|postazione) (?:davanti (?:al locale|all'ingresso)|vicino (?:al bar|all'ingresso)|all'esterno|all'interno)$/i.test(input))return point(`La postazione era collocata ${input.replace(/^(desk|postazione) /i,'')}.`);
@@ -46,7 +58,7 @@ export function polishDictation(raw:string){
   .replace(/\babbiamo iniziato\b/gi,'il team ha iniziato').replace(/\babbiamo continuato\b/gi,'il team ha continuato')
   .replace(/\babbiamo proposto\b/gi,'il team ha proposto').replace(/\babbiamo spiegato\b/gi,'il team ha illustrato')
   .replace(/\babbiamo lavorato\b/gi,'il team ha operato').replace(/\beravamo posizionati\b/gi,'il team era posizionato')
-  .replace(/\bè piaciut[oa] molto\b/gi,'ha ricevuto riscontri molto positivi')
+
   .replace(/\bmolto,? molto\b/gi,'molto').replace(/\s+,/g,',');
 }
 export function developEvidence(e:Evidence,variant:number,length:Settings['length']):Point{

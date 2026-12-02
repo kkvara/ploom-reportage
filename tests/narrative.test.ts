@@ -21,3 +21,12 @@ it('sviluppa le relazioni tra risposte esplicite nel formato esteso',()=>{
  expect(extended.prodotto).toContain('estetico');expect(extended.format.length).toBeGreaterThan(short.format.length);
  expect(extended.attivita).toBe('');
 });
+
+it('riunisce i conteggi dettati e conserva il giudizio negativo',()=>{
+ const r=newReport(defaultSettings);
+ r.notes.attivita='12 contatti, 1 trial e zero vendite.';
+ r.notes.prodotto='Il colore non è piaciuto molto a due persone.';
+ const t=generateLocal(r,defaultSettings).text;
+ expect(t.attivita).toBe('Il bilancio registrato è di 12 contatti, 1 trial e 0 vendite.');
+ expect(t.prodotto).toContain('non è piaciuto molto a due persone');
+});
