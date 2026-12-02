@@ -1,0 +1,11 @@
+[
+ {"from":"tanta gente","to":"un'affluenza elevata"},
+ {"from":"poca gente","to":"un'affluenza ridotta"},
+ {"from":"musica troppo alta","to":"volume della musica molto elevato"},
+ {"from":"musica alta","to":"volume della musica elevato"},
+ {"from":"spazio stretto","to":"spazio limitato"},
+ {"from":"non c'era dove appoggiare le cose","to":"non erano disponibili superfici d'appoggio per i materiali"},
+ {"from":"ci siamo divisi i compiti","to":"il team ha ripartito i compiti"},
+ {"from":"geocualizzazione","to":"localizzazione"},
+ {"from":"fotopolaroid","to":"foto Polaroid"}
+]
