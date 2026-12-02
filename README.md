@@ -78,7 +78,7 @@ I contatori sono tentativi effettuati da questa app nella data locale e token re
 
 Repository: https://github.com/kkvara/ploom-reportage. Il workflow `.github/workflows/pages.yml` esegue test, build e pubblicazione su GitHub Pages a ogni modifica di main. In Settings → Pages scegliere GitHub Actions. Il percorso di build è `/ploom-reportage/`.
 
-Indirizzo previsto: https://kkvara.github.io/ploom-reportage/. Aprirlo nel browser del telefono: su iPhone usare Safari → Condividi → Aggiungi alla schermata Home; su Android il comando Installa app/Aggiungi alla schermata Home del browser. I dati restano nel browser di ciascun dispositivo.
+App pubblicata: https://kkvara.github.io/ploom-reportage/. Aprirlo nel browser del telefono: su iPhone usare Safari → Condividi → Aggiungi alla schermata Home; su Android il comando Installa app/Aggiungi alla schermata Home del browser. I dati restano nel browser di ciascun dispositivo.
 
 ## Consegna su Airtable
 
