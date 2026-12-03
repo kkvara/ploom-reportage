@@ -1,8 +1,10 @@
-# Stato del progetto — 2 dicembre 2026
+# Stato del progetto — 3 dicembre 2026
 
-Versione 0.9.1 pubblicata su https://kkvara.github.io/ploom-reportage/. Applicazione locale implementata e collaudata; il gateway Cloudflare opzionale e la verifica degli account AI richiedono ancora credenziali dell’utente.
+La versione pubblicata comprende il questionario a più livelli, il motore locale 1.3.0 e gli approfondimenti per i report brevi. Il Worker pubblico è attivo. Gemini ha generato un report nella prova dell’utente. Per Claude, Groq e OpenAI sono stati verificati gli adattatori con risposte simulate.
 
-## Verifiche eseguite
+L’ultimo aggiornamento funzionale è [8b3c4db](https://github.com/kkvara/ploom-reportage/commit/8b3c4db). Le prove su telefono svolte in Chromium simulano la visualizzazione mobile. La prova sul dispositivo di ciascun collega copre anche installazione, tastiera e passaggio ad Airtable.
+
+## Verifiche iniziali del 2 dicembre
 
 | Verifica | Esito |
 | --- | --- |

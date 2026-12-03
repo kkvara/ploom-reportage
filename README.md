@@ -1,6 +1,8 @@
 # Ploom Reportage
 
-Applicazione PWA in italiano per trasformare appunti e risposte guidate in report operativi. Il primo profilo è Ploom; la skill originale fornita è conservata in `skills/ploom/SKILL.md` e incorporata nei prompt. Il lavoro rimane sul dispositivo per impostazione predefinita.
+Applicazione PWA in italiano per trasformare appunti e risposte guidate in report operativi. Il primo profilo è Ploom; la skill originale fornita è conservata in `skills/ploom/SKILL.md` e inviata direttamente nella modalità Automatica e scaricabile per i prompt esterni. Il lavoro rimane sul dispositivo per impostazione predefinita.
+
+**Per chi compila i report:** [apri l’app](https://kkvara.github.io/ploom-reportage/) o consulta la [guida al primo report](docs/guida-utente.md).
 
 ## Avvio rapido
 
@@ -27,7 +29,7 @@ Aprire `http://127.0.0.1:4173`, attendere **Pronta offline**. Il service worker 
 - Questionario tipizzato con nove tipi di campo, condizioni, opzioni facoltative e feedback per referenza.
 - Generazione locale senza API, conservativa sul testo libero e basata su formulazioni nelle risposte guidate.
 - Suggerimenti di approfondimento; report parziali senza riempitivi.
-- Prompt completo modificabile per ChatGPT, Gemini, Claude e Perplexity; importazione delle risposte, anche senza intestazioni riconoscibili.
+- Prompt breve modificabile con skill allegabile per ChatGPT, Gemini, Claude e Perplexity; importazione delle risposte, anche senza intestazioni riconoscibili.
 - Editor, cronologia, ripristino, copia, raccolta delle correzioni.
 - Archivio IndexedDB con ricerca, filtri, duplicazione, eliminazione con conferma ed esportazione multipla JSON.
 - Esportazione PDF, TXT, Markdown e JSON; backup versionato, validato e senza credenziali.

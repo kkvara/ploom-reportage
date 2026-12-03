@@ -1,5 +1,7 @@
 # Usare Ploom Reportage
 
+Apri [Ploom Reportage](https://kkvara.github.io/ploom-reportage/) sul telefono. Per la prima serata puoi usare le domande guidate anche senza account AI.
+
 ## Il primo report
 
 1. Premi **Nuovo report** nella Home.
@@ -15,17 +17,17 @@ Le modifiche vengono salvate automaticamente. Attendi **Modifiche salvate** prim
 
 Riporta che cosa è successo, quando, che cosa ha fatto il team e quali conseguenze hai effettivamente osservato. Mantieni espressioni come «forse» quando la causa non è certa. Un giudizio generico come «molto apprezzato» è più utile se accompagnato dal commento raccolto.
 
-Il motore guidato collega frasi controllate. Sugli appunti dettati riconosce alcuni schemi e conserva i passaggi non interpretati: verifica i refusi prima di usare il report. Per una rielaborazione linguistica più ampia puoi usare il prompt con un chatbot o collegare un provider.
+Nel questionario alcune scelte aprono un approfondimento, ad esempio un commento specifico sull’impugnatura. Con gli appunti liberi, se la bozza è breve, il riquadro **Report un po' corto, ti aiuto!** propone fino a tre domande. Premi **Integra nel report** per usare le risposte selezionate, oppure **Mantieni questa versione**. Sugli appunti dettati riconosce alcuni schemi e conserva i passaggi non interpretati: verifica i refusi prima di usare il report. Per una rielaborazione linguistica più ampia puoi usare il prompt con un chatbot o collegare un provider.
 
 ## Usare un chatbot senza API
 
-Seleziona **Prompt per un chatbot**, premi **Genera**, poi **Copia prompt**. Apri il chatbot che preferisci, incolla e ottieni la risposta. Torna nell'app e scegli **Importa report dall'AI**. Se i titoli non vengono riconosciuti, assegna manualmente i passaggi alle tre sezioni. La risposta originale viene conservata nella bozza.
+Seleziona **Prompt per un chatbot**, premi **Genera**, poi **Copia prompt**. Premi **Scarica skill**, apri il chatbot che preferisci e allega il file SKILL.md insieme al prompt. Torna nell'app e scegli **Importa report dall'AI**. Se i titoli non vengono riconosciuti, assegna manualmente i passaggi alle tre sezioni. La risposta originale viene conservata nella bozza.
 
 I pulsanti Allunga, Accorcia e Riformula aprono un prompt di revisione della singola sezione. Non inviano richieste automaticamente.
 
 ## Provider personali
 
-La sezione Providers offre tutorial per ciascun servizio. Il backend deve essere già stato configurato. La chiave viene dimenticata ricaricando o chiudendo la pagina; non è inclusa nei backup. Il collegamento può essere verificato senza generare testo. Scegli poi un modello testuale e controlla sempre il tuo piano nella console ufficiale.
+La sezione Providers offre tutorial per ciascun servizio. Nell’app pubblicata il server è già configurato. Collega la tua chiave personale. La chiave viene dimenticata ricaricando o chiudendo la pagina; non è inclusa nei backup. Il collegamento può essere verificato senza generare testo. Verifica il modello consigliato già selezionato e controlla sempre il tuo piano nella console ufficiale.
 
 La modalità Solo servizi gratuiti blocca le generazioni API se il piano gratuito non può essere verificato. Per autorizzare chiamate potenzialmente a pagamento occorre disattivarla nelle impostazioni. Il limite giornaliero dell'app riduce le chiamate accidentali ma non è una garanzia di spesa complessiva sul provider.
 
