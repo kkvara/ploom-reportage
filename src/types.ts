@@ -26,9 +26,17 @@ export const questionnaireSchema = z.array(questionSchema).min(1).max(150).super
 export const providerIds=['gemini','groq','openai','anthropic'] as const;
 export type ProviderId = typeof providerIds[number];
 export const revisionSchema=z.object({id:z.string(),date:z.string(),text:sectionSchema,reason:z.string().max(200)});
+const count=z.number().int().min(0).max(999999);
+export const countersSchema=z.object({
+ trial:count.default(0),vendite:count.default(0),ice:count.default(0),gadgetCount:count.default(0),
+ format:z.enum(['Sensation','Custom','Scan']).default('Sensation'),
+ gadget:z.enum(['Body Mist','RollOn','Ventilatore','Art tag','Pochette']).default('Body Mist'),
+ style:z.enum(['Boreale','Chiaro']).default('Boreale')
+});
+export type Counters=z.infer<typeof countersSchema>;
 export const reportSchema=z.object({
   id:z.string().min(1).max(100),venue:z.string().max(300),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),createdAt:z.string(),updatedAt:z.string(),
-  noteDetails:z.record(z.string(),answerSchema).optional(),notes:sectionSchema,answers:z.record(z.string(),answerSchema),output:sectionSchema,mode:z.enum(['manual','auto']),method:z.enum(['notes','guided']),
+  counters:countersSchema.optional(),noteDetails:z.record(z.string(),answerSchema).optional(),notes:sectionSchema,answers:z.record(z.string(),answerSchema),output:sectionSchema,mode:z.enum(['manual','auto']),method:z.enum(['notes','guided']),
   status:z.enum(['Bozza','In compilazione','Generato','Da revisionare','Completato']),
   provider:z.enum(providerIds).optional(),model:z.string().max(200).optional(),skillId:z.string(),skillVersion:z.string(),questionnaireVersion:z.string(),engineVersion:z.string(),
   questionnaire:questionnaireSchema, revisions:z.array(revisionSchema).max(100),rawImport:text.default(''),variant:z.number().int().min(0).default(0),

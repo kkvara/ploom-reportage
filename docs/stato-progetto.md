@@ -43,7 +43,7 @@ I test mobile sono emulazione Chromium, non Safari/iOS fisico. Nessuna chiamata 
 | Tutorial | Sei passaggi specifici per provider, accesso visibile e avanzamento salvato |
 | Costi e quote | Contatori locali e limite impostabile; quota/piano ufficiale non verificabili indicati come tali |
 | Sicurezza backend | Origini esplicite, autenticazione gateway, rate limiting, destinazioni fisse, limiti input, errori ridotti |
-| Credenziali | Solo memoria; escluse da IndexedDB, backup, bundle e cache |
+| Credenziali | Chiavi provider cifrate in un IndexedDB separato sul dispositivo, escluse dai backup |
 | Cloudflare Pages/Workers | Build e configurazioni pronte; account non autenticato, nessun deploy eseguito |
 | GitHub | Repository pubblico kkvara/ploom-reportage, sorgenti verificati e workflow Pages attivo |
 | GitHub Pages | Pubblicazione riuscita, test CI 29/29, home e tutorial verificati sull’indirizzo HTTPS |
@@ -55,7 +55,7 @@ I test mobile sono emulazione Chromium, non Safari/iOS fisico. Nessuna chiamata 
 - Allungamento/accorciamento/riformulazione sono prompt di revisione. La rigenerazione locale usa gli appunti o le risposte; non inventa approfondimenti.
 - Modificare/importare la skill Markdown non crea automaticamente nuove regole locali. Le categorie aggiuntive richiedono estensione dello schema e migrazione.
 - Streaming, OAuth, endpoint personalizzati, Ollama/LM Studio e sincronizzazione cloud non sono implementati.
-- Il tutorial conserva il passaggio raggiunto; le credenziali vengono intenzionalmente dimenticate.
+- Il tutorial conserva il passaggio raggiunto; le chiavi dei provider collegati si conservano sul dispositivo fino alla disconnessione o alla cancellazione dei dati del sito.
 - Non si può verificare la gratuità attraverso il semplice elenco dei modelli: Solo servizi gratuiti blocca le generazioni API. Le quote ufficiali e i reset non vengono stimati senza una fonte affidabile.
 - I test non certificano la correttezza semantica di qualunque testo, né l'assenza di ogni vulnerabilità.
 - I font PDF standard coprono l'italiano; alfabeti non latini richiedono un font Unicode.

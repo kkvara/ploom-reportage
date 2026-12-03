@@ -34,7 +34,7 @@ Aprire `http://127.0.0.1:4173`, attendere **Pronta offline**. Il service worker 
 - Prompt breve modificabile con skill allegabile per ChatGPT, Gemini, Claude e Perplexity; importazione delle risposte, anche senza intestazioni riconoscibili.
 - Editor, cronologia, ripristino, copia, raccolta delle correzioni.
 - Archivio IndexedDB con ricerca, filtri, duplicazione, eliminazione con conferma ed esportazione multipla JSON.
-- Esportazione PDF, TXT, Markdown e JSON; backup versionato, validato e senza credenziali.
+- Cinque contatori per report con immagine PNG scaricabile per gli allegati Airtable. Il totale del format segue i trial e il gadget dipende dal format scelto., TXT, Markdown e JSON; backup versionato, validato e senza credenziali.
 - Tema chiaro/scuro/sistema, layout mobile e desktop, manifest, icone, cache offline e aggiornamenti su richiesta.
 - Editor visuale delle domande, condizioni e formulazioni; import/export JSON.
 - Import/export/duplicazione delle skill, dizionario e referenze modificabili.
@@ -53,7 +53,7 @@ Le azioni **Allunga**, **Accorcia** e **Riformula** creano esplicitamente un pro
 | Condizioni e risposte effettive | `src/engines/questionnaire.ts` |
 | Prompt e import/export | `src/engines/prompt-builder.ts`, `src/engines/import-export.ts` |
 | Skill e configurazione Ploom | `skills/ploom/` |
-| Provider e credenziali di sessione | `src/providers/` |
+| Provider e archivio locale delle chiavi | `src/providers/` |
 | Gateway Cloudflare Worker | `worker/` |
 | Test unitari e browser | `tests/` |
 
@@ -63,7 +63,7 @@ React, TypeScript, Vite, Tailwind, Lucide, Dexie, Zod, jsPDF, Vitest e Playwrigh
 
 La modalità locale non richiede account, backend o credenziali. Le API richiedono un Worker configurato e chiavi personali. Nessuna chiave dello sviluppatore è inclusa.
 
-Nell’app pubblicata il Worker è già configurato. Aprire **Providers**, collegare la propria chiave e verificare il modello preselezionato. La chiave resta nella memoria della sessione. Il Worker applica limiti per indirizzo IP e inoltra solo agli endpoint dei provider supportati.
+Nell’app pubblicata il Worker è già configurato. Aprire **Providers**, collegare la propria chiave e verificare il modello preselezionato. La chiave verificata viene salvata cifrata sul dispositivo. Disconnetti la rimuove. Il Worker applica limiti per indirizzo IP e inoltra solo agli endpoint dei provider supportati.
 
 Per un’istanza personale configurare le origini in `worker/wrangler.jsonc`, eseguire `npx wrangler login` e `npm run worker:deploy`, quindi indicare il nuovo URL in **Collegamento al backend**. Per richiedere un codice condiviso impostare `PUBLIC_BYOK` su `"false"` e configurare il segreto `APP_ACCESS_TOKEN` con Wrangler. Per sviluppo locale usare `npm run worker:dev`.
 

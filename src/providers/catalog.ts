@@ -16,8 +16,8 @@ export const tutorialSteps=[
  {title:'Accedi al provider',body:'Apri la pagina ufficiale e accedi o crea un account. L’account del chatbot e l’accesso API possono avere condizioni diverse.'},
  {title:'Controlla piano e costi',body:'Controlla fatturazione, modelli, limiti e trattamento dei dati nella console. Un modello disponibile non è necessariamente gratuito. Imposta limiti anche sul provider, se supportati.'},
  {title:'Crea e copia la chiave',body:'Nella sezione delle chiavi API crea una nuova chiave per Ploom Reportage. Copiala e torna qui. Non occorre fornire all’app la password del tuo account.'},
- {title:'Collega e verifica',body:'Incolla la chiave nel campo protetto e verifica la connessione. La verifica legge i modelli disponibili, senza generare un report. Le credenziali rimangono in memoria fino alla chiusura o ricarica dell’app.'},
- {title:'Seleziona un modello',body:'Scegli un modello dall’elenco restituito. I consumi qui mostrati riguardano soltanto questa app. Per revocare una chiave, eliminala dalla console del provider; Disconnetti la rimuove soltanto da questa sessione.'}
+ {title:'Collega e verifica',body:'Incolla la chiave nel campo protetto e verifica la connessione. La verifica legge i modelli disponibili, senza generare un report. La chiave verificata resta salvata sul dispositivo anche dopo la chiusura.'},
+ {title:'Seleziona un modello',body:'Scegli un modello dall’elenco restituito. I consumi qui mostrati riguardano soltanto questa app. Per revocare una chiave, eliminala dalla console del provider; Disconnetti la rimuove da questo dispositivo.'}
 ];
 export function providerTutorial(id:ProviderId){
  const instructions:Record<ProviderId,{account:string;key:string;model:string}>={

@@ -26,3 +26,98 @@ body{background:radial-gradient(ellipse at 92% 6%,#b4e9e84a,transparent 42%),rad
 @media(max-width:700px){.home-title{gap:15px;margin-bottom:25px}.home-title>img{width:66px;height:66px;border-radius:16px}.home-title h1{font-size:1.9rem;letter-spacing:-1px}.home-start{padding:25px;border-radius:18px}.home-start h2{font-size:1.35rem}.home-start .button-row{gap:10px}.airtable-home{padding:22px;align-items:flex-start;flex-direction:column;gap:18px}.airtable-home>.button{width:100%}.home-footer{align-items:flex-start;flex-direction:column;gap:9px}.airtable-export>.button{width:100%}}
 @media(max-width:380px){.home-title{gap:12px}.home-title>img{width:54px;height:54px}.home-title h1{font-size:1.65rem}}
 @media print{.airtable-export{display:none!important}}
+/* The aurora is drawn in CSS so the installed app can render it offline. */
+:root {
+  --bg: #f5f6fb;
+  --text: #22263c;
+  --muted: #605e77;
+  --border: #dedfeb;
+  --green: #52449e;
+  --green-soft: #eeebfc;
+  --focus-ring: #7763d5;
+  --panel-shadow: 0 2px 4px #20234005, 0 9px 26px -18px #37305948;
+}
+[data-theme=dark] {
+  --bg: #171923;
+  --text: #f2f1fc;
+  --muted: #b6b6cc;
+  --border: #3a3b50;
+  --surface: #222432;
+  --green: #c8baff;
+  --green-soft: #353049;
+  --focus-ring: #bcafff;
+  --panel-shadow: 0 8px 26px -16px #0009;
+}
+.home-title h1 { font-weight: 720; letter-spacing: -.055em; }
+.home-title > img { border: 1px solid var(--border); box-shadow: var(--panel-shadow); }
+.home-start, [data-theme=dark] .home-start {
+  isolation: isolate;
+  background: linear-gradient(110deg, #24203e 12%, #39355b 64%, #304e62);
+  border-color: #514e72;
+  box-shadow: 0 14px 34px -19px #3e376096;
+  padding: clamp(24px, 4vw, 46px);
+}
+.home-start::before, .home-start::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  border-radius: 50%;
+  transform: rotate(-32deg);
+}
+.home-start::before {
+  width: 77%; height: 190%; top: -98%; right: -17%;
+  background: #39425f;
+  box-shadow: 0 3px 4px #9bf5dd, 0 12px 20px #61d9c7, 0 32px 38px #54869b, 0 52px 45px #a28bd4, 0 75px 60px #796dac;
+}
+.home-start::after {
+  width: 80%; height: 170%; top: 46%; right: -39%;
+  border-top: 1px solid #e6deff94;
+  box-shadow: 0 -7px 22px #ac9add50, inset 0 10px 22px #ddd6ff24;
+}
+.home-start h2, [data-theme=dark] .home-start h2 { color: #fff; font-size: clamp(1.55rem, 3vw, 2.2rem); letter-spacing: -.045em; }
+.home-start p, [data-theme=dark] .home-start p { color: #eeeafb; }
+.home-start .button.primary, [data-theme=dark] .home-start .button.primary { background: #f6f1ff; color: #332b53; border: 1px solid #fff9; }
+.home-start .button.secondary, [data-theme=dark] .home-start .button.secondary { background: #332c4d; color: #fff; border: 1px solid #8e87a6; }
+.home-metrics > div { background: var(--surface); padding: 14px; border: 1px solid var(--border); border-radius: 14px; }
+.home-metrics svg { flex: none; color: var(--green); }
+.provider-card, .settings-block, .output-panel, .recent-list, .airtable-home { box-shadow: var(--panel-shadow); }
+.choice.checked { border-color: var(--green); background: var(--green-soft); color: var(--text); }
+input[type=checkbox], progress { accent-color: var(--green); }
+:where(button, a, summary):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+@media (max-width:760px) {
+  .home-start::before { right: -41%; width: 100%; }
+  .home-start .button-row { gap: 8px; }
+  .home-metrics { gap: 8px; }
+  .home-metrics > div { padding: 11px; }
+  .bottom-nav { border-top: 1px solid var(--border); box-shadow: 0 -5px 22px #2423410b; }
+  .bottom-nav button.active { border-radius: 14px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .home-start::before { animation: aurora-arrive 1.4s ease-out both; }
+  .question, .modal, .toast { animation: surface-arrive .22s ease-out both; }
+  .button, .choice, .report-row, .bottom-nav svg { transition: transform .16s ease, background-color .16s ease, border-color .16s ease; }
+  .button:active:not(:disabled) { transform: scale(.98); }
+  .bottom-nav .active svg { transform: translateY(-2px); }
+  @media (hover:hover) {
+    .button:hover:not(:disabled) { transform: translateY(-2px); }
+    .report-row:hover { background-color: var(--hover); }
+  }
+}
+@keyframes aurora-arrive { from { transform: translate(3%, -4%) rotate(-36deg); } to { transform: rotate(-32deg); } }
+@keyframes surface-arrive { from { opacity: .65; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
+
+.counter-panel {margin:24px 0;padding:clamp(14px,3vw,24px);background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--panel-shadow);display:grid;gap:14px}
+.counter-settings {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.counter-panel select {margin-top:5px}
+.counter-list {background:linear-gradient(130deg,#232139,#29434c);color:#fff;border-radius:14px;padding:4px 12px}
+.counter-list.light {background:#e8f4ef;color:#263944}
+.counter-row {display:flex;align-items:center;gap:6px;min-height:54px;border-bottom:1px solid #9899ac55;font-size:.88rem}
+.counter-row:last-child {border:0}
+.counter-row small {margin-left:auto}
+.counter-row output {color:inherit;font-weight:700;text-align:center;min-width:55px}
+.counter-step {margin-left:auto;display:flex;align-items:center}
+.counter-step button {width:34px;height:44px;display:grid;place-items:center}
+.counter-step input[type=number] {appearance:textfield;width:58px;text-align:center;min-height:34px;padding:3px;background:#ffffff13;color:inherit;border-color:#9597a373;font-variant-numeric:tabular-nums}
+.counter-step input::-webkit-inner-spin-button {appearance:none}
+.counter-panel .button {justify-self:start}

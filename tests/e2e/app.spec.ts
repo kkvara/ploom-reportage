@@ -96,3 +96,28 @@ test('il report breve si arricchisce solo con la risposta confermata',async({pag
  await expect(page.getByLabel('Report Attività')).toHaveValue(/ripetizione delle spiegazioni/i);
  await expect(panel).toHaveCount(0);
 });
+
+test('il modello e la chiave collegata tornano alla riapertura e Disconnetti li rimuove',async({page,context})=>{
+ await context.route('https://report-assistant-api.ploom-reportage.workers.dev/api/provider',r=>r.fulfill({json:{models:['gemini-3.5-flash-lite']}}));
+ const providers=async(p:typeof page)=>{await p.goto('/');await p.locator('nav:visible').getByRole('button',{name:'Providers',exact:true}).click();return p.locator('.provider-card').filter({has:p.getByRole('heading',{name:'Google Gemini',exact:true})});};
+ const card=await providers(page);await card.getByLabel('Chiave API personale').fill('fake-test-local-key');await card.getByRole('button',{name:'Collega',exact:true}).click();await expect(card.getByText('Collegato',{exact:true})).toBeVisible();
+ const next=await context.newPage();await page.close();const restored=await providers(next);
+ await expect(restored.getByRole('combobox',{name:'Modello',exact:true})).toHaveValue('gemini-3.5-flash-lite');
+ await restored.getByRole('button',{name:'Verifica connessione'}).click();await expect(restored.getByText('Collegato',{exact:true})).toBeVisible();
+ await restored.getByRole('button',{name:'Disconnetti'}).click();await expect(restored.getByText('Non collegato',{exact:true})).toBeVisible();
+ const cleared=await providers(next);await expect(cleared.getByRole('button',{name:'Collega',exact:true})).toBeDisabled();
+});
+test('contatori per report, gadget condizionali e download PNG',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();
+ await page.getByLabel('Nome del locale').fill('Contatori QA');
+ const panel=page.getByRole('region',{name:'Contatori attività'});
+ await panel.getByLabel('Numero Trial',{exact:true}).fill('30');
+ await expect(panel.getByLabel('Totale format')).toHaveText('30');
+ await panel.getByRole('combobox',{name:'Format',exact:true}).selectOption('Scan');await panel.getByRole('combobox',{name:'Gadget',exact:true}).selectOption('Art tag');
+ await panel.getByRole('button',{name:'Aumenta Art tag'}).click();await panel.getByLabel('Numero Ice breaking').fill('37');
+ await expect(page.getByText('Modifiche salvate',{exact:true})).toBeVisible();
+ await page.reload();await page.getByRole('button',{name:/Contatori QA/}).click();await expect(panel.getByLabel('Numero Art tag')).toHaveValue('1');await expect(panel.getByLabel('Numero Ice breaking')).toHaveValue('37');
+ await panel.getByRole('combobox',{name:'Format',exact:true}).selectOption('Custom');await expect(panel.getByRole('combobox',{name:'Gadget',exact:true})).toHaveValue('Pochette');
+ const downloaded=page.waitForEvent('download');await panel.getByRole('button',{name:'Scarica contatori PNG'}).click();
+ const file=await downloaded;expect(file.suggestedFilename()).toMatch(/Contatori-QA.*\.png$/);await file.saveAs('tmp/qa/contatori.png');
+});

@@ -23,4 +23,4 @@ Contratto backend: `POST /api/provider` con provider, azione `models`/`generate`
 
 Non estendere il gateway a URL arbitrari. Per Ollama o LM Studio progettare un adapter locale distinto con origini e permessi appropriati; la presenza di un computer non può diventare requisito della modalità locale su smartphone.
 
-Per OAuth, multiutenza e credenziali persistenti serve un progetto di autenticazione/cifratura dedicato. Le istanze private possono richiedere un codice condiviso.
+Per OAuth, multiutenza e sincronizzazione delle credenziali tra dispositivi serve un progetto di autenticazione/cifratura dedicato. Le istanze private possono richiedere un codice condiviso.
