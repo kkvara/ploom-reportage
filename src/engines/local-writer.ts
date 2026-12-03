@@ -23,7 +23,11 @@ function composeAnswer(q:Question,v:Answer,a:Record<string,Answer>,s:Settings,va
  if(isUnknown(v))return '';
  const template=q.templates[readable(v)]??q.templates['*'];
  const stock=stockQuestions.find(x=>x.id===q.id) as Question|undefined;
- if(template?.length){const opening=guidedOpening(q,v,stock,s.length,variant);const development=developGuided(q,v,stock,s.length);return (opening||template[variant%template.length].replaceAll('{value}',readable(v)))+(development?' '+development:'');}
+ const selected=Array.isArray(v)?v.filter(x=>x!=='Altro'&&!isUnknown(x)).map(x=>x.charAt(0).toLocaleLowerCase('it')+x.slice(1)):[];
+ if(Array.isArray(v)&&v.includes('Altro')&&a[q.id+'__other'])selected.push(readable(a[q.id+'__other']));
+ const detail=Array.isArray(v)?new Intl.ListFormat('it').format(selected):v==='Altro'?String(a[q.id+'__other']??''):readable(v);
+ if(template?.length&&!detail)return '';
+ if(template?.length){const opening=guidedOpening(q,v,stock,s.length,variant);const development=developGuided(q,v,stock,s.length);return (opening||template[variant%template.length].replaceAll('{value}',detail))+(development?' '+development:'');}
  if(q.id.startsWith('extra_')||['commenti','team','eventi','criticita_dettaglio','tecniche','polaroid','body_mist','pochette','problemi_format','fasi_format','motivo'].includes(q.id)){
   const result=extractEvidence(cleanText(readable(v)),q.section).map(e=>formalize(developEvidence(e,variant,s.length).text,s)).join(' ');
   const context:Record<string,string>={polaroid:'Per la foto Polaroid',body_mist:'Per il Body Mist',pochette:'Per la pochette',criticita_dettaglio:'Tra le criticità del prodotto',motivo:'La motivazione riportata per lo spostamento'};
@@ -31,6 +35,12 @@ function composeAnswer(q:Question,v:Answer,a:Record<string,Answer>,s:Settings,va
  }
  if(q.id==='referenze')return (Array.isArray(v)?v:[]).filter(x=>!isUnknown(x)).map(ref=>{
    const feedback=a['ref_'+ref];const name=ref==='Altro'?a.referenze__other:ref;
+   if(Array.isArray(feedback)){
+    const words=feedback.filter(x=>x!=='Altro'&&!isUnknown(x)).map(x=>x.toLocaleLowerCase('it'));
+    const other=a['ref_'+ref+'__other'];if(feedback.includes('Altro')&&other)words.push(readable(other));
+    if(words.length&&name)return 'Per '+name+' i commenti raccolti sono stati: '+new Intl.ListFormat('it').format(words)+'.';
+    return name?'È stata citata la referenza '+name+'.':'';
+   }
    return name?(feedback&&readable(feedback).trim()&&!isUnknown(feedback)?`Per ${name}, il riscontro riportato è il seguente: ${extractEvidence(readable(feedback),'prodotto').map(e=>formalize(developEvidence(e,variant,s.length).text,s)).join(' ')}`:`È stata citata la referenza ${name}.`):'';
  }).filter(Boolean).join(' ');
  const display=Array.isArray(v)?v.filter(x=>!isUnknown(x)&&x!=='Altro').join(', '):readable(v);

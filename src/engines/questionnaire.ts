@@ -11,9 +11,9 @@ export function visibleQuestions(questions:Question[],answers:Record<string,Answ
 export function effectiveAnswers(qs:Question[],answers:Record<string,Answer>){
  const result:Record<string,Answer>={};
  for(const q of visibleQuestions(qs,answers)){
-  const v=answers[q.id];if(!isAnswered(v))continue;result[q.id]=v;
+  const v=answers[q.id];if(!isAnswered(v))continue;result[q.id]=q.type==='time'&&typeof v==='string'&&/^\d{2}:\d{2}/.test(v)?v.slice(0,5):v;
   if(v==='Altro'||Array.isArray(v)&&v.includes('Altro'))if(answers[q.id+'__other'])result[q.id+'__other']=answers[q.id+'__other'];
-  if(q.id==='referenze'&&Array.isArray(v))for(const ref of v){const key='ref_'+ref;if(answers[key])result[key]=answers[key];}
+  if(q.id==='referenze'&&Array.isArray(v))for(const ref of v){const key='ref_'+ref;const item=answers[key];if(item)result[key]=item; if(Array.isArray(item)&&item.includes('Altro')&&answers[key+'__other'])result[key+'__other']=answers[key+'__other'];}
  }return result;
 }
 export function checkAnswers(qs:Question[],answers:Record<string,Answer>){

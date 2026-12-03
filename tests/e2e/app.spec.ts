@@ -65,3 +65,20 @@ test('prompt esterno breve e skill scaricabile',async({page})=>{
  await expect(page.getByLabel('Prompt per AI')).toHaveValue(/skill allegata/);
  const downloading=page.waitForEvent('download');await page.getByRole('button',{name:'Scarica skill'}).click();expect((await downloading).suggestedFilename()).toBe('SKILL.md');
 });
+
+test('evento e feedback per caratteristica si aprono solo dopo la scelta',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();
+ await page.getByRole('button',{name:'Domande guidate',exact:true}).click();
+ await page.getByLabel('Erano presenti eventi o ricorrenze?').selectOption('true');
+ await page.getByRole('checkbox',{name:'Festa di compleanno'}).check();
+ await page.getByLabel('Erano presenti eventi o ricorrenze?').selectOption('false');
+ await expect(page.getByRole('checkbox',{name:'Festa di compleanno'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Prodotto',exact:true}).first().click();
+ await page.getByLabel('Sono stati raccolti feedback sul prodotto?').selectOption('Sì');
+ await page.getByRole('checkbox',{name:'Impugnatura',exact:true}).check();
+ await page.getByRole('checkbox',{name:'Presa comoda'}).check();
+ await page.getByRole('checkbox',{name:'EVO Gold',exact:true}).check();
+ await page.getByRole('checkbox',{name:'Molto apprezzata',exact:true}).check();
+ await page.getByRole('button',{name:'Genera',exact:true}).click();
+ await expect(page.getByLabel('Report Prodotto')).toHaveValue(/presa comoda.*EVO Gold.*molto apprezzata/i);
+});

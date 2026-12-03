@@ -1,14 +1,18 @@
 import Dexie, {type EntityTable} from 'dexie';
+import previousQuestions from '../skills/ploom/questionnaire-v1.json';
+import {questionnaireSchema} from './types';
 import {defaultSettings} from './config';
 import {backupSchema, settingsSchema, emptyText, localDate, ENGINE_VERSION, type Report,type Settings,type Usage,type Correction} from './types';
 export const db=new Dexie('report-assistant') as Dexie & {reports:EntityTable<Report,'id'>;config:EntityTable<{id:string;value:Settings},'id'>;usage:EntityTable<Usage,'id'>;corrections:EntityTable<Correction,'id'>};
 db.version(1).stores({reports:'id,venue,date,updatedAt,status',config:'id',usage:'id,date,provider,reportId',corrections:'id,reportId,date'});
-export async function getSettings(){return settingsSchema.parse((await db.config.get('settings'))?.value??structuredClone(defaultSettings));}
+export async function getSettings(){const settings=settingsSchema.parse((await db.config.get('settings'))?.value??structuredClone(defaultSettings));
+ if(JSON.stringify(settings.questionnaire)===JSON.stringify(questionnaireSchema.parse(previousQuestions)))settings.questionnaire=structuredClone(defaultSettings.questionnaire);
+ return settings;}
 export async function saveSettings(value:Settings){await db.config.put({id:'settings',value:settingsSchema.parse(value)});}
 export function newReport(s:Settings):Report{
  const now=new Date().toISOString();const skill=s.skills.find(x=>x.id===s.activeSkill)??s.skills[0];
  const qs=structuredClone(s.questionnaire).map(q=>q.id==='referenze'?{...q,options:[...s.references,'Altro','Non rilevato']}:q);
- return {id:crypto.randomUUID(),venue:'',date:localDate(),createdAt:now,updatedAt:now,notes:emptyText(),answers:{},output:emptyText(),mode:s.defaultMode,method:'notes',status:'Bozza',provider:s.defaultProvider,skillId:skill.id,skillVersion:skill.version,questionnaireVersion:'1.0.0',engineVersion:ENGINE_VERSION,questionnaire:qs,revisions:[],rawImport:'',variant:0,warnings:[]};
+ return {id:crypto.randomUUID(),venue:'',date:localDate(),createdAt:now,updatedAt:now,notes:emptyText(),answers:{},output:emptyText(),mode:s.defaultMode,method:'notes',status:'Bozza',provider:s.defaultProvider,skillId:skill.id,skillVersion:skill.version,questionnaireVersion:'2.0.0',engineVersion:ENGINE_VERSION,questionnaire:qs,revisions:[],rawImport:'',variant:0,warnings:[]};
 }
 export function withRevision(r:Report,reason:string):Report{return {...r,revisions:[...r.revisions,{id:crypto.randomUUID(),date:new Date().toISOString(),text:{...r.output},reason}].slice(-100)};}
 export async function backup(){return backupSchema.parse({format:'report-assistant',version:1,exportedAt:new Date().toISOString(),reports:await db.reports.toArray(),settings:await getSettings(),corrections:await db.corrections.toArray(),usage:await db.usage.toArray()});}
