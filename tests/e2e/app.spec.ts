@@ -82,3 +82,15 @@ test('evento e feedback per caratteristica si aprono solo dopo la scelta',async(
  await page.getByRole('button',{name:'Genera',exact:true}).click();
  await expect(page.getByLabel('Report Prodotto')).toHaveValue(/presa comoda.*EVO Gold.*molto apprezzata/i);
 });
+
+test('il report breve si arricchisce solo con la risposta confermata',async({page})=>{
+ await page.goto('/');await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();
+ await page.getByPlaceholder('Affluenza, andamento').fill('Musica alta.');
+ await page.getByRole('button',{name:'Genera',exact:true}).click();
+ const panel=page.getByRole('region',{name:'Aiuto per completare il report'});
+ await expect(panel.getByRole('heading')).toHaveText("Report un po' corto, ti aiuto!");
+ await panel.getByLabel('Ripetizione delle spiegazioni').check();
+ await panel.getByRole('button',{name:'Integra nel report'}).click();
+ await expect(page.getByLabel('Report Attività')).toHaveValue(/ripetizione delle spiegazioni/i);
+ await expect(panel).toHaveCount(0);
+});

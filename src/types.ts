@@ -28,7 +28,7 @@ export type ProviderId = typeof providerIds[number];
 export const revisionSchema=z.object({id:z.string(),date:z.string(),text:sectionSchema,reason:z.string().max(200)});
 export const reportSchema=z.object({
   id:z.string().min(1).max(100),venue:z.string().max(300),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),createdAt:z.string(),updatedAt:z.string(),
-  notes:sectionSchema,answers:z.record(z.string(),answerSchema),output:sectionSchema,mode:z.enum(['manual','auto']),method:z.enum(['notes','guided']),
+  noteDetails:z.record(z.string(),answerSchema).optional(),notes:sectionSchema,answers:z.record(z.string(),answerSchema),output:sectionSchema,mode:z.enum(['manual','auto']),method:z.enum(['notes','guided']),
   status:z.enum(['Bozza','In compilazione','Generato','Da revisionare','Completato']),
   provider:z.enum(providerIds).optional(),model:z.string().max(200).optional(),skillId:z.string(),skillVersion:z.string(),questionnaireVersion:z.string(),engineVersion:z.string(),
   questionnaire:questionnaireSchema, revisions:z.array(revisionSchema).max(100),rawImport:text.default(''),variant:z.number().int().min(0).default(0),
@@ -51,4 +51,4 @@ export const correctionSchema=z.object({id:z.string(),date:z.string(),reportId:z
 export type Correction=z.infer<typeof correctionSchema>;
 export const backupSchema=z.object({format:z.literal('report-assistant'),version:z.literal(1),exportedAt:z.string(),reports:z.array(reportSchema).max(5000),settings:settingsSchema.optional(),corrections:z.array(correctionSchema).max(5000).default([]),usage:z.array(usageSchema).max(10000).default([])});
 export const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
-export const ENGINE_VERSION='1.2.0';
+export const ENGINE_VERSION='1.3.0';

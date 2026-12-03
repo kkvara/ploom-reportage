@@ -2,7 +2,7 @@ import {useEffect,useRef,useState,Component,lazy,Suspense,type ReactNode} from '
 import {useLiveQuery} from 'dexie-react-hooks';
 import {FileText,House,Plus,FolderOpen,Waypoints,Settings2,WifiOff,Check,X,Download} from 'lucide-react';
 import {registerSW} from 'virtual:pwa-register';
-import {db,getSettings,saveSettings,newReport} from './database';
+import {db,getSettings,saveSettings,newReport,upgradeDraft} from './database';
 import {type Report,type Settings as SettingsType} from './types';
 import {Home} from './pages/Home';
 const Editor=lazy(()=>import('./pages/Editor').then(m=>({default:m.Editor})));
@@ -27,9 +27,9 @@ export default function App(){
  useEffect(()=>{if(!settings)return;const media=matchMedia('(prefers-color-scheme: dark)');const apply=()=>document.documentElement.dataset.theme=settings.theme==='system'?(media.matches?'dark':'light'):settings.theme;apply();media.addEventListener('change',apply);return()=>media.removeEventListener('change',apply);},[settings?.theme]);
  useEffect(()=>{if(!toast||toast.error)return;const t=setTimeout(()=>setToast(null),5500);return()=>clearTimeout(t);},[toast]);
  const persistSettings=(s:SettingsType)=>{setSettings(s);savingSettings.current=savingSettings.current.catch(()=>{}).then(()=>saveSettings(s)).catch(()=>notify('Impostazioni non salvate: controlla i valori inseriti.',true));};
- const navigate=async(p:Page)=>{try{await flush();if(p==='new'&&settings&&(!current||!await db.reports.get(current.id))){const draft=reports.find(r=>r.status==='Bozza'||r.status==='In compilazione');if(draft){latest.current=draft;setCurrent(draft);}else{const r=newReport(settings);await db.reports.add(r);latest.current=r;setCurrent(r);}}setPage(p);window.scrollTo({top:0});}catch{/* Error already visible */}};
+ const navigate=async(p:Page)=>{try{await flush();if(p==='new'&&settings&&(!current||!await db.reports.get(current.id))){const draft=reports.find(r=>r.status==='Bozza'||r.status==='In compilazione');if(draft){const next=upgradeDraft(draft);latest.current=next;setCurrent(next);}else{const r=newReport(settings);await db.reports.add(r);latest.current=r;setCurrent(r);}}setPage(p);window.scrollTo({top:0});}catch{/* Error already visible */}};
  const create=async()=>{if(!settings)return;try{await flush();const r=newReport(settings);await db.reports.add(r);latest.current=r;setCurrent(r);setPage('new');window.scrollTo({top:0});}catch{notify('Impossibile creare una bozza. Verifica lo spazio disponibile.',true);}};
- const open=async(r:Report)=>{try{await flush();latest.current=r;setCurrent(r);setPage('new');window.scrollTo({top:0});}catch{/* Preserve unsaved draft */}};
+ const open=async(r:Report)=>{try{await flush();const next=upgradeDraft(r);latest.current=next;setCurrent(next);setPage('new');window.scrollTo({top:0});}catch{/* Preserve unsaved draft */}};
  if(fatal)return <main className="fatal"><h1>Archivio non disponibile</h1><p>{fatal}</p><button className="button primary" onClick={()=>location.reload()}>Riprova</button></main>;
  if(!settings)return <main className="loading"><FileText size={32}/><p>Apertura del tuo spazio…</p></main>;
  return <div className="app-shell"><aside className="sidebar"><a href="#home" className="brand" onClick={e=>{e.preventDefault();void navigate('home');}}><img className="brand-logo" src={`${import.meta.env.BASE_URL}ploom-logo.png`} alt="Ploom"/><span>Ploom<span className="brand-secondary">Reportage</span></span></a><span className="sidebar-caption">SPAZIO PERSONALE</span><nav aria-label="Navigazione principale">{navigation.map(n=><button key={n.id} aria-current={page===n.id?'page':undefined} className={page===n.id?'active':''} onClick={()=>void navigate(n.id)}><n.icon size={21}/><span>{n.id==='new'?'Nuovo report':n.label}</span></button>)}</nav><div className="sidebar-bottom"><div className="workspace-avatar">P</div><div><strong>Ploom Reportage</strong><span>Archivio personale</span></div></div></aside>
