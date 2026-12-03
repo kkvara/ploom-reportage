@@ -31,3 +31,19 @@ it.each([
  expect(fetch.mock.calls[0][0]).toBe(url);
  expect(JSON.parse(fetch.mock.calls[0][1].body).model).toBe(model);
 });
+
+it('inoltra a Gemini skill completa, istruzioni di stesura e risposte guidate',async()=>{
+ const {defaultSettings}=await import('../src/config');
+ const {newReport}=await import('../src/database');
+ const {buildPrompt}=await import('../src/engines/prompt-builder');
+ const report=newReport(defaultSettings);
+ report.method='guided';report.answers={affluenza:'Discontinua'};
+ const prompt=buildPrompt(report,defaultSettings);
+ const fetch=vi.fn().mockResolvedValue(Response.json({candidates:[{content:{parts:[{text:'Report di prova'}]}}]}));
+ vi.stubGlobal('fetch',fetch);
+ await worker.fetch(request({provider:'gemini',model:'gemini-3.5-flash-lite',prompt}),env);
+ const sent=JSON.parse(fetch.mock.calls[0][1].body).contents[0].parts[0].text;
+ expect(sent).toContain(defaultSettings.skills[0].markdown);
+ expect(sent).toContain('Usa la domanda per interpretare ogni risposta');
+ expect(sent).toContain('Discontinua');
+});

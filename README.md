@@ -1,5 +1,7 @@
 # Ploom Reportage
 
+Ho creato Ploom Reportage per facilitare il mio lavoro di Activator Guide di Ploom. A fine serata voglio poter trasformare rapidamente ciò che ho osservato in un report, ricordando anche i dettagli che rischierei di tralasciare: come si è mossa la clientela, che cosa ha detto del prodotto e come si è svolta l’esperienza. Le domande guidate mi aiutano a ripercorrere questi momenti prima di consegnare il report.
+
 Applicazione PWA in italiano per trasformare appunti e risposte guidate in report operativi. Il primo profilo è Ploom; la skill originale fornita è conservata in `skills/ploom/SKILL.md` e inviata direttamente nella modalità Automatica e scaricabile per i prompt esterni. Il lavoro rimane sul dispositivo per impostazione predefinita.
 
 **Per chi compila i report:** [apri l’app](https://kkvara.github.io/ploom-reportage/) o consulta la [guida al primo report](docs/guida-utente.md).
@@ -65,7 +67,7 @@ Nell’app pubblicata il Worker è già configurato. Aprire **Providers**, colle
 
 Per un’istanza personale configurare le origini in `worker/wrangler.jsonc`, eseguire `npx wrangler login` e `npm run worker:deploy`, quindi indicare il nuovo URL in **Collegamento al backend**. Per richiedere un codice condiviso impostare `PUBLIC_BYOK` su `"false"` e configurare il segreto `APP_ACCESS_TOKEN` con Wrangler. Per sviluppo locale usare `npm run worker:dev`.
 
-**Solo servizi gratuiti** è attivo inizialmente. Gli endpoint implementati non attestano la gratuità del progetto/modello: in questa modalità la generazione API è quindi bloccata. La verifica della chiave legge i modelli, senza generare testo. Per autorizzare richieste potenzialmente fatturabili, disattivare esplicitamente la preferenza dopo avere controllato la console del provider. Non ci sono retry o fallback automatici.
+**Solo servizi gratuiti** è disattivato nelle nuove installazioni. Le preferenze già salvate vengono mantenute. Gli endpoint implementati non attestano la gratuità del progetto/modello: attivando questa opzione la generazione API viene quindi bloccata. La verifica della chiave legge i modelli, senza generare testo. Per autorizzare richieste potenzialmente fatturabili, disattivare esplicitamente la preferenza dopo avere controllato la console del provider. Non ci sono retry o fallback automatici.
 
 I contatori sono tentativi effettuati da questa app nella data locale e token restituiti dal provider. Le quote residue, il piano, il reset del provider e i report residui non verificabili non vengono inventati. Un annullamento o un timeout può comunque corrispondere a una richiesta elaborata dal provider.
 
