@@ -114,7 +114,8 @@ input[type=checkbox], progress { accent-color: var(--green); }
 .counter-list.light {background:#e8f4ef;color:#263944}
 .counter-row {display:flex;align-items:center;gap:6px;min-height:54px;border-bottom:1px solid #9899ac55;font-size:.88rem}
 .counter-row:last-child {border:0}
-.counter-row small {margin-left:auto}
+.counter-row strong {min-width:0;overflow-wrap:anywhere}
+.counter-row output {margin-left:auto}
 .counter-row output {color:inherit;font-weight:700;text-align:center;min-width:55px}
 .counter-step {margin-left:auto;display:flex;align-items:center}
 .counter-step button {width:34px;height:44px;display:grid;place-items:center}

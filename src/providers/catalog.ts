@@ -5,12 +5,14 @@ export const providers:Record<ProviderId,{name:string;letter:string;description:
  openai:{name:'OpenAI',letter:'O',description:'API personali. L’abbonamento ChatGPT non include automaticamente le API.',keys:'https://platform.openai.com/api-keys',docs:'https://developers.openai.com/api/docs',privacy:'https://openai.com/policies/privacy-policy/',billing:'https://platform.openai.com/settings/organization/billing/overview'},
  anthropic:{name:'Claude',letter:'C',description:'Modelli Anthropic con credenziali API personali.',keys:'https://platform.claude.com/',docs:'https://platform.claude.com/docs',privacy:'https://www.anthropic.com/legal/privacy',billing:'https://platform.claude.com/'}
 };
-export const recommended:Record<ProviderId,string[]>={
- gemini:['gemini-3.5-flash-lite','gemini-3.8-flash'],
- groq:['openai/gpt-oss-20b','openai/gpt-oss-120b'],
- openai:['gpt-5.4-mini','gpt-5.4'],
- anthropic:['claude-haiku-5-5','claude-sonnet-5-5']
-};
+export function reportModels(provider:ProviderId, ids:string[]){
+ const specialized=/(?:^|[-/:])(embedding|embeddings|audio|tts|realtime|transcribe|whisper|moderation|image|imagen|veo|live|instruct|search-preview|deep-research|computer-use)(?:[-/:]|$)/i;
+ return [...new Set(ids)].filter(id=>{
+  if(!id||specialized.test(id))return false;
+  if(provider==='openai')return /^(?:ft:)?(?:gpt-|chatgpt-|o[0-9])/.test(id);
+  return true;
+ }).sort((a,b)=>b.localeCompare(a,'en',{numeric:true}));
+}
 export const tutorialSteps=[
  {title:'La tua chiave personale',body:'Una chiave API permette a questa app di inviare richieste al tuo provider. È come una password: non condividerla. La modalità locale funziona anche senza.'},
  {title:'Accedi al provider',body:'Apri la pagina ufficiale e accedi o crea un account. L’account del chatbot e l’accesso API possono avere condizioni diverse.'},
@@ -23,7 +25,7 @@ export function providerTutorial(id:ProviderId){
  const instructions:Record<ProviderId,{account:string;key:string;model:string}>={
   gemini:{account:'Apri Google AI Studio con il tuo account Google. Se richiesto, scegli o crea il progetto che userai per le API.',key:'Nella pagina API keys di AI Studio scegli Create API key, seleziona il progetto e copia la chiave appena creata.',model:'Seleziona un modello Gemini che supporti generateContent. Controlla nella console il piano e i limiti del progetto: non tutti i modelli sono gratuiti.'},
   groq:{account:'Apri Groq Console e accedi al tuo account. La console API è il punto di gestione delle chiavi e dei consumi.',key:'Apri API Keys, scegli Create API Key, assegna un nome riconoscibile e copia il valore della chiave.',model:'Scegli un modello testuale disponibile nel tuo account. Verifica nella console le quote del piano e gli eventuali limiti di velocità.'},
-  openai:{account:'Accedi alla piattaforma API di OpenAI. Il tuo eventuale abbonamento ChatGPT non include automaticamente il credito API.',key:'Apri API keys nel progetto corretto, crea una nuova chiave e copiala quando viene mostrata. Controlla anche la fatturazione del progetto.',model:'Scegli un modello che supporti Chat Completions. L’elenco può contenere anche modelli per immagini o audio: non sono adatti a questo report.'},
+  openai:{account:'Accedi alla piattaforma API di OpenAI. Il tuo eventuale abbonamento ChatGPT non include automaticamente il credito API.',key:'Apri API keys nel progetto corretto, crea una nuova chiave e copiala quando viene mostrata. Controlla anche la fatturazione del progetto.',model:'Scegli un modello testuale del tuo progetto API. Puoi aggiornare il catalogo verificando di nuovo la connessione.'},
   anthropic:{account:'Accedi a Claude Platform. L’accesso API e l’abbonamento al chatbot Claude sono gestiti separatamente.',key:'Nella piattaforma apri la sezione delle chiavi API, crea una chiave per il workspace desiderato e copiala.',model:'Scegli un modello Claude disponibile nell’account. Per revocare la chiave, usa la console Anthropic; Disconnetti la rimuove soltanto da questa app.'}
  };
  const p=instructions[id];return tutorialSteps.map((step,i)=>i===1?{...step,body:p.account}:i===3?{...step,body:p.key}:i===5?{...step,body:p.model}:step);

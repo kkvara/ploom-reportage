@@ -23,7 +23,7 @@ it('la versione pubblica verifica le chiavi personali senza codice e mantiene il
 });
 it.each([
  ['anthropic','claude-haiku-5-5','https://api.anthropic.com/v1/messages',{content:[{type:'text',text:'Attività'}]}],
- ['openai','gpt-5.4-mini','https://api.openai.com/v1/chat/completions',{choices:[{message:{content:'Attività'}}]}],
+ ['openai','gpt-5.4-mini','https://api.openai.com/v1/responses',{output:[{type:'message',content:[{type:'output_text',text:'Attività'}]}]}],
  ['groq','openai/gpt-oss-20b','https://api.groq.com/openai/v1/chat/completions',{choices:[{message:{content:'Attività'}}]}],
 ] as const)('inoltra il modello %s e legge il testo restituito',async(provider,model,url,result)=>{
  const fetch=vi.fn().mockResolvedValue(Response.json(result));vi.stubGlobal('fetch',fetch);

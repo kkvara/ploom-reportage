@@ -33,9 +33,13 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
  }else if(provider==='anthropic'){
   h['x-api-key']=apiKey;h['anthropic-version']='2023-06-01';url='https://api.anthropic.com/v1/'+(action==='models'?'models?limit=1000':'messages');
   if(action==='generate')body={model,max_tokens:6000,system:guard,messages:[{role:'user',content:prompt}]};
+ }else if(provider==='openai'){
+  h.Authorization='Bearer '+apiKey;
+  url='https://api.openai.com/v1/'+(action==='models'?'models':'responses');
+  if(action==='generate')body={model,instructions:guard,input:prompt,max_output_tokens:6000,store:false};
  }else{
-  h.Authorization='Bearer '+apiKey;url=(provider==='groq'?'https://api.groq.com/openai/v1/':'https://api.openai.com/v1/')+(action==='models'?'models':'chat/completions');
-  if(action==='generate')body={model,messages:[{role:'system',content:guard},{role:'user',content:prompt}],max_completion_tokens:6000,...(provider==='openai'?{store:false}:{})};
+  h.Authorization='Bearer '+apiKey;url='https://api.groq.com/openai/v1/'+(action==='models'?'models':'chat/completions');
+  if(action==='generate')body={model,messages:[{role:'system',content:guard},{role:'user',content:prompt}],max_completion_tokens:6000};
  }
  const controller=new AbortController();
  const cancel=()=>controller.abort();
@@ -44,18 +48,30 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
  if(client.aborted)cancel();
  const timer=setTimeout(cancel,action==='generate'?120000:60000);
  try{
-  const response=await fetch(url,{method:action==='models'?'GET':'POST',headers:h,body:body?JSON.stringify(body):undefined,signal:controller.signal,redirect:'manual'});
-  if(response.status>=300&&response.status<400)return reply({error:'temporary'},502);
-  if(response.status===504||response.status===408)return reply({error:'timeout'},504);
-  if(!response.ok)return reply({error:response.status===401||response.status===403?'unauthorized':response.status===429?'quota':response.status===404?'model':'temporary'},response.status>=500?502:response.status);
-  const data=await response.json() as any;
-  if(action==='models'){
-   const models=provider==='gemini'?(data.models??[]).filter((m:any)=>m.supportedGenerationMethods?.includes('generateContent')).map((m:any)=>m.name.replace(/^models\//,'')):(data.data??[]).map((m:any)=>m.id);
-   return reply({models:models.filter((m:unknown)=>typeof m==='string'&&/^[a-zA-Z0-9._:/-]+$/.test(m)).sort(),moreAvailable:Boolean(data.nextPageToken||data.has_more)});
+  const listed=new Set<string>();
+  const cursors=new Set<string>();
+  for(;;){
+   const response=await fetch(url,{method:action==='models'?'GET':'POST',headers:h,body:body?JSON.stringify(body):undefined,signal:controller.signal,redirect:'manual'});
+   if(response.status>=300&&response.status<400)return reply({error:'temporary'},502);
+   if(response.status===504||response.status===408)return reply({error:'timeout'},504);
+   if(!response.ok)return reply({error:response.status===401||response.status===403?'unauthorized':response.status===429?'quota':response.status===404?'model':'temporary'},response.status>=500?502:response.status);
+   const data=await response.json() as any;
+   if(action==='models'){
+    const models=provider==='gemini'?(data.models??[]).filter((m:any)=>m.supportedGenerationMethods?.includes('generateContent')).map((m:any)=>m.name.replace(/^models\//,'')):(data.data??[]).map((m:any)=>m.id);
+    for(const id of models)if(typeof id==='string'&&/^[a-zA-Z0-9._:/-]{1,150}$/.test(id))listed.add(id);
+    const cursor=provider==='gemini'?data.nextPageToken:provider==='anthropic'&&data.has_more?data.last_id:null;
+    if(!cursor)return reply({models:[...listed].sort(),moreAvailable:false});
+    if(typeof cursor!=='string'||cursors.has(cursor))return reply({error:'temporary'},502);
+    cursors.add(cursor);
+    const next=new URL(url);
+    next.searchParams.set(provider==='gemini'?'pageToken':'after_id',cursor);
+    url=next.href;
+    continue;
+   }
+   const text=provider==='gemini'?(data.candidates?.[0]?.content?.parts??[]).map((p:any)=>p.text??'').join(''):provider==='anthropic'?(data.content??[]).filter((p:any)=>p.type==='text').map((p:any)=>p.text).join('\n'):provider==='openai'?(data.output??[]).filter((item:any)=>item.type==='message').flatMap((item:any)=>item.content??[]).filter((part:any)=>part.type==='output_text').map((part:any)=>part.text).join('\n'):data.choices?.[0]?.message?.content;
+   if(typeof text!=='string'||!text.trim()||text.length>80000)return reply({error:'temporary'},502);
+   const tokens=data.usageMetadata?.totalTokenCount??data.usage?.total_tokens??((data.usage?.input_tokens??0)+(data.usage?.output_tokens??0));return reply({text,tokens});
   }
-  const text=provider==='gemini'?(data.candidates?.[0]?.content?.parts??[]).map((p:any)=>p.text??'').join(''):provider==='anthropic'?(data.content??[]).filter((p:any)=>p.type==='text').map((p:any)=>p.text).join('\n'):data.choices?.[0]?.message?.content;
-  if(typeof text!=='string'||!text.trim()||text.length>80000)return reply({error:'temporary'},502);
-  const tokens=data.usageMetadata?.totalTokenCount??data.usage?.total_tokens??((data.usage?.input_tokens??0)+(data.usage?.output_tokens??0));return reply({text,tokens});
  }catch{
   if(client.aborted)return reply({error:'cancelled'},499);
   if(controller.signal.aborted)return reply({error:'timeout'},504);

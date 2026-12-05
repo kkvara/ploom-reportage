@@ -29,7 +29,8 @@ export const revisionSchema=z.object({id:z.string(),date:z.string(),text:section
 const count=z.number().int().min(0).max(999999);
 export const countersSchema=z.object({
  trial:count.default(0),vendite:count.default(0),ice:count.default(0),gadgetCount:count.default(0),
- format:z.enum(['Sensation','Custom','Scan']).default('Sensation'),
+ format:z.enum(['Sensation','Custom','Scan','Personalizzato']).default('Sensation'),
+ customFormat:z.string().max(80).optional(),customGadget:z.string().max(80).optional(),
  gadget:z.enum(['Body Mist','RollOn','Ventilatore','Art tag','Pochette']).default('Body Mist'),
  style:z.enum(['Boreale','Chiaro']).default('Boreale')
 });

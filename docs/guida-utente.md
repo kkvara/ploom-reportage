@@ -27,7 +27,7 @@ I pulsanti Allunga, Accorcia e Riformula aprono un prompt di revisione della sin
 
 ## Provider personali
 
-La sezione Providers offre tutorial per ciascun servizio. Nell’app pubblicata il server è già configurato. Collega la tua chiave personale. La chiave verificata resta cifrata sul dispositivo e viene esclusa dai backup. Disconnetti la rimuove. Il collegamento può essere verificato senza generare testo. Verifica il modello consigliato già selezionato e controlla sempre il tuo piano nella console ufficiale.
+La sezione Providers offre tutorial per ciascun servizio. Nell’app pubblicata il server è già configurato. Collega la tua chiave personale. La chiave verificata resta cifrata sul dispositivo e viene esclusa dai backup. Disconnetti la rimuove. Il collegamento può essere verificato senza generare testo. Usa Verifica connessione per aggiornare il catalogo e scegli il modello del progetto API e controlla sempre il tuo piano nella console ufficiale.
 
 La modalità Solo servizi gratuiti blocca le generazioni API se il piano gratuito non può essere verificato. Per autorizzare chiamate potenzialmente a pagamento occorre disattivarla nelle impostazioni. Il limite giornaliero dell'app riduce le chiamate accidentali ma non è una garanzia di spesa complessiva sul provider.
 

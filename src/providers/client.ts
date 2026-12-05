@@ -1,5 +1,5 @@
 import {readProviders,saveProvider,forgetProvider,saveModel} from './vault';
-import {recommended} from './catalog';
+import {reportModels} from './catalog';
 export const hostedBackend='https://report-assistant-api.ploom-reportage.workers.dev';
 import {db} from '../database';
 import {localDate,type ProviderId,type Settings} from '../types';
@@ -32,7 +32,13 @@ async function request(id:ProviderId,settings:Settings,action:'models'|'generate
  const data=await response.json().catch(()=>({error:'temporary'}));if(!response.ok){s.status=data.error==='unauthorized'?'Credenziali non valide':data.error==='quota'?'Quota esaurita':'Errore temporaneo';throw new Error(errorMessages[data.error]??'Richiesta non riuscita. La bozza è conservata.');}
  return data;
 }
-export async function verify(id:ProviderId,settings:Settings){const data=await request(id,settings,'models');if(!Array.isArray(data.models)||!data.models.every((x:unknown)=>typeof x==='string'))throw new Error('Risposta del backend non valida.');const s=sessions.get(id)!;s.models=recommended[id].filter(m=>data.models.includes(m));if(!s.models.length){s.model='';s.status='Nessun modello consigliato disponibile';throw new Error('La chiave è valida, ma questo account non offre i modelli consigliati. Controlla l’accesso nella console del provider.');}s.status='Collegato';if(!s.models.includes(s.model))s.model=s.models[0];await saveProvider({id,key:s.key,model:s.model,models:s.models,origin:s.origin});return s;}
+export async function verify(id:ProviderId,settings:Settings){const data=await request(id,settings,'models');if(!Array.isArray(data.models)||!data.models.every((x:unknown)=>typeof x==='string'))throw new Error('Risposta del backend non valida.');const s=sessions.get(id)!;s.models=reportModels(id,data.models);
+ if(!s.models.includes(s.model))s.model=s.models[0]??'';
+ s.status=s.model?'Collegato':'Nessun modello testuale disponibile';
+ await saveProvider({id,key:s.key,model:s.model,models:s.models,origin:s.origin});
+ if(!s.model)throw new Error('Chiave verificata. Il catalogo del provider non contiene modelli utilizzabili per il report.');
+ return s;
+}
 export async function generateAI(id:ProviderId,settings:Settings,prompt:string,reportId:string,signal:AbortSignal){
  const execute=async()=>{
  if(prompt.length>180000)throw new Error('Il prompt è troppo lungo. Riduci gli appunti o i riferimenti di stile prima dell’invio.');
