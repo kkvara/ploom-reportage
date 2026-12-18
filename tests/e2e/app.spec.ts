@@ -130,3 +130,21 @@ test('contatori per report, gadget condizionali e download PNG',async({page})=>{
  const downloaded=page.waitForEvent('download');await panel.getByRole('button',{name:'Scarica contatori PNG'}).click();
  const file=await downloaded;expect(file.suggestedFilename()).toMatch(/Contatori-QA.*\.png$/);await file.saveAs('tmp/qa/contatori.png');
 });
+
+test('in modalità aereo sviluppa le due fasi e conserva la revisione',async({page,context})=>{
+ await page.goto('/');
+ await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
+ await page.reload();
+ await context.setOffline(true);
+ await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();
+ await page.getByLabel('Nome del locale').fill('Verifica offline M1');
+ await page.getByPlaceholder('Affluenza, andamento').fill('poca gente fino alle 22 poi pieno');
+ await page.getByRole('button',{name:'Genera',exact:true}).click();
+ const output=page.getByLabel('Report Attività');
+ await expect(output).toHaveValue(/22.*contenuta.*Successivamente.*riempito/);
+ await output.fill('Testo verificato offline.');
+ await expect(page.getByText('Modifiche salvate',{exact:true})).toBeVisible();
+ await page.reload();
+ await page.getByRole('button',{name:/Verifica offline M1/}).click();
+ await expect(output).toHaveValue('Testo verificato offline.');
+});

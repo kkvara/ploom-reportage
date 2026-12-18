@@ -1,4 +1,4 @@
-import {emptyText,sections,type Answer,type Question,type Report,type Section,type SectionText,type Settings} from '../types';
+import {sections,type Answer,type Question,type Report,type Section,type SectionText,type Settings} from '../types';
 
 // Full-clause matches can reuse the same answer and narration as the guided form.
 // Partial matches below only identify topics for a follow-up, never an opinion.
@@ -93,15 +93,17 @@ export function editDictation(text:string){
 }
 
 export function organizeNotes(notes:SectionText){
- const result=emptyText();
+ const result:{section:Section;initial:Section;source:string;start:number}[]=[];
  for(const initial of sections){
   let section:Section=initial;
-  for(const raw of notes[initial].split(/\n+/)){
+  for(const match of notes[initial].matchAll(/[^\n]+/g)){
+   const raw=match[0];
    const line=raw.replace(/^(?:\\?-|•|&#x09;|&#x20;|\s)+/gi,'').trim();
    if(!line||/^\(?(?:dimmi|fammi|suggeriscimi) (?:altre |delle )?domande\b/i.test(line))continue;
    if(/^(?:invece,?\s*)?(?:riguardo al prodotto|sul fronte del prodotto|sul prodotto|prodotto\s*:|è stato molto apprezzato il prodotto)/i.test(line))section='prodotto';
    if(/^(?:invece,?\s*|poi,?\s*)?(?:partendo dal format|format,? invece|sul format|il format\s*:|format(?:o)? (?:sempre|:)|format\s*:)/i.test(line))section='format';
-   result[section]+=(result[section]?'\n':'')+line.replace(/^(?:sul prodotto|prodotto|format|attività)\s*:\s*/i,'');
+   const source=line.replace(/^(?:sul prodotto|prodotto|format|attività)\s*:\s*/i,'');
+   if(source)result.push({section,initial,source,start:match.index!+raw.lastIndexOf(source)});
   }
  }
  return result;

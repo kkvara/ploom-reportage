@@ -1,0 +1,119 @@
+[
+  {
+    "input": "poca gente fino alle 22 poi pieno",
+    "text": {
+      "attivita": "Un'affluenza ridotta fino alle 22 poi pieno.",
+      "prodotto": "",
+      "format": ""
+    },
+    "warnings": [
+      "Attività: 1 passaggi conservati con rielaborazione prudente. Verifica ambiguità, refusi e riferimenti prima di completare il report."
+    ]
+  },
+  {
+    "input": "Polaroid piaciuta, pochette no",
+    "text": {
+      "attivita": "Polaroid piaciuta, pochette no.",
+      "prodotto": "",
+      "format": ""
+    },
+    "warnings": [
+      "Attività: 1 passaggi conservati con rielaborazione prudente. Verifica ambiguità, refusi e riferimenti prima di completare il report."
+    ]
+  },
+  {
+    "input": "non tutti avevano Aura",
+    "text": {
+      "attivita": "Non tutti avevano Aura.",
+      "prodotto": "",
+      "format": ""
+    },
+    "warnings": [
+      "Attività: 1 passaggi conservati con rielaborazione prudente. Verifica ambiguità, refusi e riferimenti prima di completare il report."
+    ]
+  },
+  {
+    "input": "forse per la pioggia, pochi fino alle 23",
+    "text": {
+      "attivita": "Forse per la pioggia, pochi fino alle 23.",
+      "prodotto": "",
+      "format": ""
+    },
+    "warnings": [
+      "Attività: 1 passaggi conservati con rielaborazione prudente. Verifica ambiguità, refusi e riferimenti prima di completare il report."
+    ]
+  },
+  {
+    "input": "23:40 tranquillo, verso le 00:30 pieno",
+    "text": {
+      "attivita": "23:40 tranquillo, verso le 00:30 pieno.",
+      "prodotto": "",
+      "format": ""
+    },
+    "warnings": [
+      "Attività: 1 passaggi conservati con rielaborazione prudente. Verifica ambiguità, refusi e riferimenti prima di completare il report."
+    ]
+  },
+  {
+    "input": "prezzo 4,50, due commenti negativi",
+    "text": {
+      "attivita": "Prezzo 4,50, due commenti negativi.",
+      "prodotto": "",
+      "format": ""
+    },
+    "warnings": [
+      "Attività: 1 passaggi conservati con rielaborazione prudente. Verifica ambiguità, refusi e riferimenti prima di completare il report."
+    ]
+  },
+  {
+    "input": "16 vendite",
+    "counters": {
+      "vendite": 15,
+      "trial": 0,
+      "ice": 0,
+      "gadgetCount": 0,
+      "format": "Scan",
+      "gadget": "Pochette",
+      "style": "Chiaro"
+    },
+    "text": {
+      "attivita": "Il bilancio registrato è di 16 vendite.",
+      "prodotto": "",
+      "format": ""
+    },
+    "warnings": []
+  },
+  {
+    "input": "non è piaciuto molto",
+    "text": {
+      "attivita": "Non è piaciuto molto.",
+      "prodotto": "",
+      "format": ""
+    },
+    "warnings": [
+      "Attività: 1 passaggi conservati con rielaborazione prudente. Verifica ambiguità, refusi e riferimenti prima di completare il report."
+    ]
+  },
+  {
+    "input": "è piaciuto molto",
+    "text": {
+      "attivita": "È piaciuto molto.",
+      "prodotto": "",
+      "format": ""
+    },
+    "warnings": [
+      "Attività: 1 passaggi conservati con rielaborazione prudente. Verifica ambiguità, refusi e riferimenti prima di completare il report."
+    ]
+  },
+  {
+    "input": "stesso discorso dell’altra volta",
+    "text": {
+      "attivita": "Stesso discorso dell’altra volta.",
+      "prodotto": "",
+      "format": ""
+    },
+    "warnings": [
+      "Attività: 1 passaggi conservati con rielaborazione prudente. Verifica ambiguità, refusi e riferimenti prima di completare il report."
+    ]
+  }
+]

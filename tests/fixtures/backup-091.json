@@ -1,0 +1,80 @@
+{
+  "format": "report-assistant",
+  "version": 1,
+  "exportedAt": "2026-12-18T00:41:17.806Z",
+  "reports": [
+    {
+      "id": "91fb7bf3-b5eb-4454-926f-dfdb06fb6c12",
+      "venue": "",
+      "date": "2026-12-18",
+      "createdAt": "2026-12-18T00:41:17.789Z",
+      "updatedAt": "2026-12-18T00:41:17.789Z",
+      "notes": {
+        "attivita": "Appunto sintetico",
+        "prodotto": "",
+        "format": ""
+      },
+      "answers": {},
+      "output": {
+        "attivita": "Testo rivisto a mano.",
+        "prodotto": "",
+        "format": ""
+      },
+      "mode": "manual",
+      "method": "notes",
+      "status": "Bozza",
+      "provider": "gemini",
+      "skillId": "ploom",
+      "skillVersion": "1.0.0",
+      "questionnaireVersion": "2.0.0",
+      "engineVersion": "1.3.0",
+      "questionnaire": [
+        {
+          "id": "affluenza",
+          "section": "attivita",
+          "label": "Come è stata l'affluenza?",
+          "type": "single",
+          "options": [
+            "Sempre alta",
+            "Alta nella prima metà",
+            "Alta nella seconda metà",
+            "Discontinua",
+            "Generalmente bassa",
+            "Quasi assente",
+            "Altro",
+            "Non rilevato"
+          ],
+          "enabled": true,
+          "templates": {
+            "Sempre alta": [
+              "L'affluenza è rimasta elevata durante l'attività.",
+              "L'attività si è svolta in un contesto di affluenza costantemente elevata."
+            ],
+            "Alta nella prima metà": [
+              "La prima metà della serata è stata caratterizzata da un'affluenza elevata.",
+              "L'affluenza è risultata elevata nella prima metà della serata."
+            ],
+            "Alta nella seconda metà": [
+              "Nella seconda metà della serata si è registrata un'affluenza elevata."
+            ],
+            "Discontinua": [
+              "L'affluenza è risultata discontinua nel corso dell'attività."
+            ],
+            "Generalmente bassa": [
+              "L'attività si è svolta in un contesto di affluenza generalmente ridotta."
+            ],
+            "Quasi assente": [
+              "La presenza di pubblico è risultata quasi assente durante l'attività."
+            ]
+          }
+        }
+      ],
+      "revisions": [],
+      "rawImport": "",
+      "variant": 0,
+      "warnings": []
+    }
+  ],
+  "corrections": [],
+  "usage": []
+}

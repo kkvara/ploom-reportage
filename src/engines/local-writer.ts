@@ -1,4 +1,5 @@
-import {organizeNotes,questionFact,editDictation,noteClauses} from './note-plan';
+import {extractNoteEvidence,type NoteEvidence} from './note-evidence';
+import {editDictation} from './note-plan';
 import {describeSelection} from './observations';
 import {sections,titles,emptyText,type Report,type Settings,type Question,type Answer,type SectionText,type Section} from '../types';
 import {effectiveAnswers,visibleQuestions,isAnswered,isUnknown,checkAnswers} from './questionnaire';
@@ -71,27 +72,25 @@ export function suggestions(r:Report){
  for(const section of sections){const length=r.method==='notes'?r.notes[section].trim().length:r.questionnaire.filter(q=>q.section===section&&isAnswered(a[q.id])&&!isUnknown(a[q.id])).length*55;if(length<100)result.push({section,question:prompts[section]});}
  return result;
 }
-export function generateLocal(r:Report,s:Settings):{text:SectionText;warnings:string[]}{
+export function generateLocal(r:Report,s:Settings):{text:SectionText;warnings:string[];evidence:NoteEvidence[]}{
  const skill=s.skills.find(x=>x.id===r.skillId);
  if(!skill?.localCompatible)throw new Error('Questa skill non ha regole locali dedicate. Puoi generare un prompt per AI.');
  const text=emptyText();const warnings:string[]=[];
+ const facts=r.method==='notes'?extractNoteEvidence(r.notes,r.questionnaire):[];
  if(r.method==='notes'){
-  const organized=organizeNotes(r.notes);
-  const routed:Record<Section,string[]>={attivita:[],prodotto:[],format:[]};
   for(const section of sections){
-   for(const e of extractEvidence(cleanText(organized[section]),section)){
-    for(const source of noteClauses(e.source,r.questionnaire)){
-     const fact=questionFact(source,r.questionnaire);
-     routed[fact?.question.section??section].push(source);
-    }
-   }
-  }
-  for(const section of sections){
-   const evidence=routed[section].flatMap(source=>extractEvidence(source,section));const sentences:string[]=[];let uncertain=0;
+   const evidence=facts.filter(item=>item.section===section);const sentences:string[]=[];let uncertain=0;
    for(const e of evidence){
-    const fact=questionFact(e.source,r.questionnaire);
+    if(e.review)warnings.push(e.review);
+    const count=e.source.match(/^(\d+) (vendite|trial)[.!;]?$/i);
+    if(count&&r.counters){
+     const key=count[2].toLowerCase() as 'vendite'|'trial';
+     if(Number(count[1])!==r.counters[key])warnings.push(`Verifica ${key}: ${count[1]} negli appunti, ${r.counters[key]} nel contatore. Quale valore confermi?`);
+    }
+    if(e.rendering){sentences.push(formalize(e.rendering,s));continue;}
+    const fact=e.question;
     if(fact){sentences.push(composeAnswer(fact.question,fact.value,{},s,r.variant));continue;}
-    const source=editDictation(e.source);
+    const source=editDictation(cleanText(e.source));
     const result=developEvidence({...e,source},r.variant,s.length);
     sentences.push(formalize(result.text,s));if(!result.recognized||e.uncertain)uncertain++;
    }
@@ -111,5 +110,5 @@ export function generateLocal(r:Report,s:Settings):{text:SectionText;warnings:st
  }
  for(const section of sections){for(const word of s.avoid)if(word&&text[section].toLocaleLowerCase().includes(word.toLocaleLowerCase()))warnings.push(`${titles[section]}: verifica l’espressione da evitare «${word}».`);}
  if(!Object.values(text).some(Boolean))throw new Error('Aggiungi almeno un appunto o una risposta con informazioni utilizzabili.');
- return {text,warnings};
+ return {text,warnings,evidence:facts};
 }
