@@ -1,3 +1,4 @@
+import type {StyleChoice} from './engines/style-memory';
 import Dexie, {type EntityTable} from 'dexie';
 import previousQuestions from '../skills/ploom/questionnaire-v1.json';
 import {questionnaireSchema} from './types';
@@ -45,4 +46,16 @@ export async function restoreBackup(raw:string,includeSettings=false){
   for(const u of data.usage)if(!await db.usage.get(u.id))await db.usage.add(u);
   if(includeSettings&&data.settings)await saveSettings(data.settings);
  });return {added,skipped};
+}
+
+export async function storeCorrection(report:Report,correction:Correction,remember?:StyleChoice){
+ return db.transaction('rw',db.reports,db.corrections,db.config,async()=>{
+  await db.reports.put(report);
+  await db.corrections.add(correction);
+  if(!remember)return;
+  const settings=await getSettings();
+  settings.styleMemory[remember.id]={choice:remember.choice,enabled:true};
+  await saveSettings(settings);
+  return settings;
+ });
 }

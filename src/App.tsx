@@ -1,10 +1,11 @@
+import type {StyleChoice} from './engines/style-memory';
 import {restoreProviders} from './providers/client';
 import {useEffect,useRef,useState,Component,lazy,Suspense,type ReactNode} from 'react';
 import {useLiveQuery} from 'dexie-react-hooks';
 import {FileText,House,Plus,FolderOpen,Waypoints,Settings2,WifiOff,Check,X,Download} from 'lucide-react';
 import {registerSW} from 'virtual:pwa-register';
-import {db,getSettings,saveSettings,newReport,upgradeDraft} from './database';
-import {type Report,type Settings as SettingsType} from './types';
+import {db,getSettings,saveSettings,storeCorrection,newReport,upgradeDraft} from './database';
+import {type Report,type Correction,type Settings as SettingsType} from './types';
 import {Home} from './pages/Home';
 const Editor=lazy(()=>import('./pages/Editor').then(m=>({default:m.Editor})));
 const Archive=lazy(()=>import('./pages/Archive').then(m=>({default:m.Archive})));
@@ -28,6 +29,13 @@ export default function App(){
  useEffect(()=>{if(!settings)return;const media=matchMedia('(prefers-color-scheme: dark)');const apply=()=>document.documentElement.dataset.theme=settings.theme==='system'?(media.matches?'dark':'light'):settings.theme;apply();media.addEventListener('change',apply);return()=>media.removeEventListener('change',apply);},[settings?.theme]);
  useEffect(()=>{if(!toast||toast.error)return;const t=setTimeout(()=>setToast(null),5500);return()=>clearTimeout(t);},[toast]);
  const persistSettings=(s:SettingsType)=>{setSettings(s);savingSettings.current=savingSettings.current.catch(()=>{}).then(()=>saveSettings(s)).catch(()=>notify('Impostazioni non salvate: controlla i valori inseriti.',true));};
+ const saveCorrection=async(report:Report,correction:Correction,remember?:StyleChoice)=>{
+  await flush();await savingSettings.current;
+  const next={...report,updatedAt:new Date().toISOString()};
+  const savedSettings=await storeCorrection(next,correction,remember);
+  if(savedSettings)setSettings(savedSettings);
+  if(latest.current?.id===next.id){latest.current=next;setCurrent(next);setSaving('Modifiche salvate');}
+ };
  const navigate=async(p:Page)=>{try{await flush();if(p==='new'&&settings&&(!current||!await db.reports.get(current.id))){const draft=reports.find(r=>r.status==='Bozza'||r.status==='In compilazione');if(draft){const next=upgradeDraft(draft);latest.current=next;setCurrent(next);}else{const r=newReport(settings);await db.reports.add(r);latest.current=r;setCurrent(r);}}setPage(p);window.scrollTo({top:0});}catch{/* Error already visible */}};
  const create=async()=>{if(!settings)return;try{await flush();const r=newReport(settings);await db.reports.add(r);latest.current=r;setCurrent(r);setPage('new');window.scrollTo({top:0});}catch{notify('Impossibile creare una bozza. Verifica lo spazio disponibile.',true);}};
  const open=async(r:Report)=>{try{await flush();const next=upgradeDraft(r);latest.current=next;setCurrent(next);setPage('new');window.scrollTo({top:0});}catch{/* Preserve unsaved draft */}};
@@ -38,7 +46,7 @@ export default function App(){
  {updateReady&&<div className="update-banner"><span>È disponibile una nuova versione.</span><button className="text-btn" onClick={async()=>{try{await flush();await savingSettings.current;await refreshApp.current?.(true);}catch{notify('Salva le modifiche prima di aggiornare.',true);}}}><Download size={15}/>Salva e aggiorna</button></div>}
  <main id="main" className={'main-content '+(page==='new'?'editor-content':'')}><Suspense fallback={<p className="muted">Apertura sezione…</p>}>
  {page==='home'&&<Home reports={reports} settings={settings} onNew={()=>void create()} onOpen={r=>void open(r)} onArchive={()=>void navigate('archive')}/>}
- {page==='new'&&current&&<Editor key={current.id} report={current} settings={settings} reports={reports} update={update} saving={saving} notify={notify} goProviders={()=>void navigate('providers')}/>}
+ {page==='new'&&current&&<Editor saveRevision={saveCorrection} key={current.id} report={current} settings={settings} reports={reports} update={update} saving={saving} notify={notify} goProviders={()=>void navigate('providers')}/>}
  {page==='archive'&&<Archive reports={reports} onOpen={r=>void open(r)} notify={notify}/>}
  {page==='providers'&&<Providers settings={settings} updateSettings={persistSettings} notify={notify}/>}
  {page==='settings'&&<Settings settings={settings} onSave={persistSettings} notify={notify}/>}

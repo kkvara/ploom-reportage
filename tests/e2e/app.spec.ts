@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises';
 import {test,expect} from '@playwright/test';
 test('crea, genera, modifica e recupera un report dopo reload',async({page})=>{
  await page.goto('/');await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();
@@ -168,4 +169,49 @@ test('consulta la fonte nel contesto offline e rileva modifiche manuali',async({
  await sources.click();
  await expect(dialog.getByText(/Il testo salvato differisce/)).toBeVisible();
  await expect(dialog.locator('mark')).toHaveCount(0);
+});
+
+test('ricorda lo stile su conferma e permette di gestirlo offline',async({page,context})=>{
+ await page.goto('/');
+ await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
+ await page.reload();
+ await context.setOffline(true);
+ await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();
+ await page.getByLabel('Nome del locale').fill('Memoria QA');
+ await page.getByPlaceholder('Affluenza, andamento').fill('poca gente fino alle 22 poi pieno');
+ await page.getByRole('button',{name:'Genera',exact:true}).click();
+ const output=page.getByLabel('Report Attività');
+ const before=await output.inputValue();
+ const section=page.locator('.output-section').filter({has:output});
+ await section.getByText('Revisiona sezione').click();
+ await section.getByRole('button',{name:'Segnala una correzione'}).click();
+ const dialog=page.getByRole('dialog',{name:'Correggi · Attività'});
+ await dialog.getByRole('button',{name:'Prova «In seguito»'}).click();
+ await expect(dialog.getByLabel('Testo corretto')).toHaveValue(before.replace('Successivamente','In seguito'));
+ const remember=dialog.getByRole('checkbox',{name:/Ricorda «In seguito»/});
+ await expect(remember).not.toBeChecked();
+ await remember.check();
+ await dialog.getByRole('button',{name:'Salva correzione'}).click();
+ await expect(dialog).toHaveCount(0);
+ await page.reload();
+ await page.getByRole('button',{name:/Memoria QA/}).click();
+ page.on('dialog',d=>d.accept());
+ await page.getByRole('button',{name:'Genera',exact:true}).click();
+ await expect(output).toHaveValue(/In seguito il locale/);
+ await page.getByRole('button',{name:'Apri preferenze'}).click();
+ await page.getByRole('button',{name:'Motore',exact:true}).click();
+ const active=page.getByRole('checkbox',{name:'Attiva «In seguito»'});
+ await expect(active).toBeChecked();
+ await active.uncheck();
+ await page.getByLabel('Formulazione preferita').selectOption('0');
+ await page.getByRole('button',{name:'Elimina «Successivamente»'}).click();
+ await expect(page.getByText('Nessuna preferenza memorizzata.')).toBeVisible();
+ await page.getByLabel('Importa preferenze').setInputFiles({name:'stile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'ploom-style-v1',memory:{sequence:{choice:1,enabled:false}}}))});
+ await expect(active).toHaveCount(0);
+ await page.getByRole('button',{name:'Applica preferenze importate'}).click();
+ await expect(active).not.toBeChecked();
+ const downloading=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Esporta preferenze'}).click();
+ const saved=await downloading;
+ expect(JSON.parse(await readFile((await saved.path())!,'utf8'))).toEqual({format:'ploom-style-v1',memory:{sequence:{choice:1,enabled:false}}});
 });

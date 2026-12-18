@@ -1,3 +1,4 @@
+import {applyStyle} from './style-memory';
 import {answerSources,mergePassages,type Passage,type PassageSource} from './passage';
 import {extractNoteEvidence,type NoteEvidence} from './note-evidence';
 import {editDictation} from './note-plan';
@@ -123,6 +124,7 @@ export function generateLocal(r:Report,s:Settings):{text:SectionText;warnings:st
   }
  }
  for(const section of sections){
+  for(const passage of passages[section])passage.text=applyStyle(passage.text,s.styleMemory);
   passages[section]=mergePassages(passages[section]);
   text[section]=composeParagraphs(passages[section],s.length);
  }

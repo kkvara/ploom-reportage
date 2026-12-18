@@ -37,6 +37,14 @@ Nell'Archivio puoi cercare, filtrare, aprire, duplicare o eliminare report. La d
 
 Nell'editor, Versioni conserva i testi prima di generazioni, importazioni, correzioni e ripristini. L'esportazione PDF/TXT/Markdown serve alla consegna del report; il JSON conserva anche appunti e configurazione del questionario.
 
+## Ricordare una preferenza di stile
+
+Nel branch 1.0, apri **Revisiona sezione → Segnala una correzione**. Se il passaggio contiene una formulazione riconosciuta, **Prova** mostra la variante nel testo. Puoi anche scrivere la sostituzione a mano. Per usarla nelle generazioni locali successive, seleziona **Ricorda** e poi **Salva correzione**. Lascia la casella vuota quando la modifica riguarda soltanto quella serata.
+
+Le prime coppie disponibili sono «Successivamente» e «In seguito», «Durante la serata» e «Nel corso della serata», «L’affluenza è stata» e «L’affluenza è risultata». Il riconoscimento riguarda gli inizi di frase. Le correzioni di numeri, persone o altri dettagli del turno rimangono nel report. Se vuoi applicare sia una preferenza sia una rettifica fattuale, puoi salvarle separatamente.
+
+In **Impostazioni → Motore → Memoria di stile** puoi cambiare formulazione, sospendere una preferenza o eliminarla. Per trasferire solo queste scelte usa **Esporta preferenze**. Sul secondo dispositivo scegli **Importa preferenze**, controlla l’anteprima e premi **Applica preferenze importate**. Anche il backup completo include la memoria quando ripristini le impostazioni.
+
 ## Backup e dispositivi
 
 In Impostazioni → Backup e privacy esporta periodicamente l'archivio. Trasferisci il file al nuovo dispositivo e importalo. I duplicati con lo stesso identificativo vengono saltati, senza sovrascrivere la versione presente. Le impostazioni del backup si applicano solo scegliendo l'opzione specifica.

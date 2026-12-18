@@ -1,3 +1,4 @@
+import {styleMemorySchema} from './engines/style-memory';
 import { z } from 'zod';
 export const sections = ['attivita', 'prodotto', 'format'] as const;
 export type Section = typeof sections[number];
@@ -47,6 +48,7 @@ export type Report=z.infer<typeof reportSchema>;
 export const skillSchema=z.object({id:z.string().min(1).max(100),name:z.string().min(1).max(200),version:z.string().max(100),markdown:z.string().min(1).max(150000),localCompatible:z.boolean()});
 export type Skill=z.infer<typeof skillSchema>;
 export const settingsSchema=z.object({
+ styleMemory:styleMemorySchema.default({}),
   theme:z.enum(['system','light','dark']),length:z.enum(['breve','standard','esteso']),defaultMode:z.enum(['manual','auto']),defaultAction:z.enum(['local','prompt']),
   freeOnly:z.boolean(),dailyLimit:z.number().int().min(1).max(1000),defaultProvider:z.enum(providerIds),backend:z.string().max(300),
   references:z.array(z.string().max(100)).max(100),skills:z.array(skillSchema).min(1).max(20),activeSkill:z.string(),questionnaire:questionnaireSchema,
@@ -60,4 +62,4 @@ export const correctionSchema=z.object({id:z.string(),date:z.string(),reportId:z
 export type Correction=z.infer<typeof correctionSchema>;
 export const backupSchema=z.object({format:z.literal('report-assistant'),version:z.literal(1),exportedAt:z.string(),reports:z.array(reportSchema).max(5000),settings:settingsSchema.optional(),corrections:z.array(correctionSchema).max(5000).default([]),usage:z.array(usageSchema).max(10000).default([])});
 export const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
-export const ENGINE_VERSION='1.5.0';
+export const ENGINE_VERSION='1.6.0';

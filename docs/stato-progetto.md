@@ -1,6 +1,18 @@
 # Stato del progetto
 
-## Sviluppo 1.0 · M2
+## Sviluppo 1.0 · M3
+
+Il motore 1.6.0 applica ai passaggi le preferenze approvate prima della deduplicazione e della composizione in paragrafi. Il catalogo iniziale comprende successione temporale, riferimento alla serata e formulazione dell’affluenza. La finestra di correzione propone soltanto sostituzioni riproducibili sul testo corrente. La conferma è facoltativa e viene azzerata quando il testo cambia.
+
+Le tre coppie di formulazioni sono descritte nella [guida utente](guida-utente.md#ricordare-una-preferenza-di-stile). Ogni coppia può essere configurata indipendentemente. Il file dedicato alle preferenze contiene soltanto le scelte linguistiche. L’importazione dedicata aggiorna le voci presenti nel file; il ripristino completo delle impostazioni ne sostituisce l’insieme. Nessuna migrazione strutturale di IndexedDB è necessaria.
+
+In un archivio di prova isolato è stato ripristinato anche un backup reale precedente: tutti e sette i report mantengono appunti e testo salvato. I test sintetici coprono applicazione e disattivazione, conservazione delle fonti, esclusione delle rettifiche numeriche dalla memoria e rollback su errore di scrittura.
+
+**Verifiche M3.** Superati 58 test Vitest, build PWA e 33 prove Playwright su Chromium desktop e mobile emulato. La suite salta la replica mobile della prova PDF. Verificati in modalità offline conferma, riapertura, rigenerazione, gestione della preferenza, contenuto del file esportato e applicazione esplicita di una preferenza importata.
+
+**Passaggio a M4.** Prima di adottare un servizio Smart, confrontare su casi identici il motore installato e un pacchetto linguistico più ampio. Misurare qualità editoriale, tempi su telefono e dimensione del download. Restano aperti i test fisici iPhone/Android e la misura umana del tempo di revisione. La configurazione dei provider esistenti rimane indipendente.
+
+## Risultati precedenti · M2
 
 Il branch `feature/1.0-offline` introduce il motore 1.5.0. Il pulsante **Fonti** di ogni sezione apre il confronto con la generazione locale corrente. Ciascun passaggio espone gli appunti evidenziati nel contesto o le risposte utilizzate. Le formulazioni deduplicate mantengono le fonti di entrambe le occorrenze. I confronti impliciti e le relazioni guidate possono mostrare più fonti.
 
@@ -10,7 +22,7 @@ La composizione riconosce sequenze esplicite tra postazioni e giudizi riferiti a
 
 **Verifiche M2.** Superati 55 test Vitest, compilazione TypeScript e build PWA. Playwright su Chromium ha superato 31 prove desktop e mobile emulato, inclusa la consultazione delle fonti senza rete e il controllo dopo una modifica manuale. Come nella baseline, il test PDF è configurato per il solo desktop. Safari su iPhone e Chrome su Android fisici restano da verificare.
 
-**Passaggio a M3.** La raccolta delle correzioni esistente offre esempi per distinguere rettifiche del turno e preferenze editoriali. La prossima milestone dovrà introdurre conferma esplicita, disattivazione, cancellazione e ripristino delle preferenze, con prove di compatibilità con i backup v1.
+Il lavoro successivo sulla personalizzazione è documentato nella sezione M3.
 
 ## Risultati precedenti · M0 e M1
 

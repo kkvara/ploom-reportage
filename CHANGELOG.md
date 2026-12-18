@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0 in sviluppo — M3
+
+- Motore offline 1.6.0. Tre coppie di formulazioni in apertura di frase permettono di ricordare scelte di stile tramite conferma esplicita nella finestra di correzione. La memoria conserva identificatore della coppia, variante e stato di attivazione.
+- Anteprima della sostituzione e applicazione ai passaggi prima della composizione del report. Le fonti originali rimangono consultabili. Disattivare una scelta ripristina la resa di base alla generazione successiva.
+- Gestione delle preferenze in Impostazioni, con modifica, sospensione, eliminazione, esportazione JSON e importazione con anteprima.
+- Salvataggio in una transazione IndexedDB per testo corretto, revisione, esempio di correzione ed eventuale scelta di stile. Il backup v1 include le preferenze nelle impostazioni. Gli archivi precedenti si aprono con memoria vuota.
+
 ## 1.0 in sviluppo — M2
 
 - Motore locale 1.5.0. Ogni passaggio collega testo e fonti correnti anche in presenza di deduplicazione, referenze e relazioni tra risposte guidate.
