@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0 in sviluppo — M0 e M1
+
+- Registrata la risposta 0.9.1 sui nove scenari del piano, con due input per la coppia sulla negazione. Aggiunto un backup sintetico prodotto dal vecchio codice.
+- Il motore 1.4.0 restituisce le fonti per gli appunti liberi con sezione originale e intervalli. Riconosce alcuni cambi di fase, riscontri opposti sui gadget, confronti relativi, obiezioni sul prezzo e conteggi di commenti. Conserva nel testo i passaggi residui.
+- Aggiunti avvisi per riferimenti a serate precedenti, destinazioni di sezione suggerite, oggetto del prezzo mancante e divergenze tra contatori e conteggi numerici isolati di vendite o trial.
+- Le evidenze sono calcolate alla generazione. Formato backup v1 e schema IndexedDB restano compatibili. Il nuovo test browser verifica generazione, modifica manuale e recupero dopo la riapertura in modalità offline.
+
 ## 0.9.1 — 2026-12-02
 
 - Nome Ploom Reportage, icona fornita dall’utente e palette boreale chiara/scura.

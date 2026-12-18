@@ -2,18 +2,25 @@
 
 Proposta del 18 dicembre 2026 · [Brainstorming e scelte di prodotto](brainstorming-reportage.md) · [Avvio e architettura](../README.md)
 
-**Primo traguardo:** migliorare la scrittura da appunti liberi sul telefono, in modalità aereo. Misurare il vantaggio rispetto alla versione 0.9.1 prima di aggiungere infrastruttura. Le caselle indicano lavoro futuro.
+**Primo traguardo:** migliorare la scrittura da appunti liberi sul telefono, in modalità aereo. Misurare il vantaggio rispetto alla versione 0.9.1 prima di aggiungere infrastruttura. Le caselle indicano il lavoro verificato sul branch di sviluppo.
 
 ## Prima modifica da sviluppare
 
 Oggi [extractEvidence](../src/engines/evidence.ts) segmenta su alcuni segni di punteggiatura e a capo. Assegna categoria, fase, negazione e incertezza all'intero frammento. Una frase dettata può contenere più osservazioni con giudizi opposti. Partire da questo limite.
 
-- [ ] Registrare con Vitest il risultato corrente su esempi sintetici in tests/. Aggiungere prove sui singoli fatti oltre alle verifiche del testo finale.
-- [ ] Estendere Evidence mantenendo testo originale, posizione iniziale e finale, sezione, entità, attributo, quantità, tempo, confronto e dubbi locali. Non richiedere nuovi dati per aprire bozze esistenti.
-- [ ] Segmentare per proposizione e riconoscere orari colloquiali. Non dividere indiscriminatamente sulle virgole.
-- [ ] Collegare i fatti a narrateEvidence e [generateLocal](../src/engines/local-writer.ts). Se una regola riconosce solo metà di un appunto, mostrare anche la parte residua.
-- [ ] Conservare le condizioni del [questionario](../src/engines/questionnaire.ts), le varianti, le preferenze di lunghezza e gli avvisi. Verificare che le risposte nascoste restino escluse.
-- [ ] Provare con Playwright la build installabile offline, la modifica della bozza, il ripristino e l'esportazione. Eseguire npm test, npm run build e npm run test:e2e. Confermare su iPhone reale.
+- [x] Registrare con Vitest il risultato corrente su esempi sintetici in tests/. Aggiungere prove sui singoli fatti oltre alle verifiche del testo finale.
+- [x] Estendere Evidence mantenendo testo originale, posizione iniziale e finale, sezione, entità, attributo, quantità, tempo, confronto e dubbi locali. Non richiedere nuovi dati per aprire bozze esistenti.
+- [x] Segmentare per proposizione e riconoscere orari colloquiali. Non dividere indiscriminatamente sulle virgole.
+- [x] Collegare i fatti a narrateEvidence e [generateLocal](../src/engines/local-writer.ts). Se una regola riconosce solo metà di un appunto, mostrare anche la parte residua.
+- [x] Conservare le condizioni del [questionario](../src/engines/questionnaire.ts), le varianti, le preferenze di lunghezza e gli avvisi. Verificare che le risposte nascoste restino escluse.
+- [x] Provare con Playwright la build installabile offline, la modifica della bozza, il ripristino e l'esportazione. Eseguire npm test, npm run build e npm run test:e2e.
+- [ ] Confermare su iPhone e Android reali.
+
+### Passaggio da M1 a M2
+
+Il motore 1.4.0 restituisce `evidence` insieme a testo e avvisi. Gli intervalli sono indici JavaScript UTF-16, inizio incluso e fine esclusa, relativi al campo `notes[originalSection]`. Alcune osservazioni contengono una sezione suggerita. La bozza mantiene il comportamento precedente per i fatti riconosciuti tramite questionario. Il nuovo suggerimento sui gadget e sul prezzo lascia la scelta all’utente.
+
+M2 potrà costruire il collegamento inverso da ogni frase finale a una o più evidenze. Servirà gestire anche la deduplicazione, la modifica manuale e le risposte guidate. Prima di ampliare il vocabolario, raccogliere su serate tenute da parte omissioni, errori di attribuzione, voto di naturalezza e tempo di revisione. M3 potrà introdurre solo preferenze di stile confermate, con prove di importazione dei backup v1. Per Smart resta aperto il confronto tra pacchetto di regole scaricabile e servizio nel Worker.
 
 ### Casi di accettazione iniziali
 

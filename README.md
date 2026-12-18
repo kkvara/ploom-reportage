@@ -6,7 +6,9 @@ Applicazione PWA in italiano per trasformare appunti e risposte guidate in repor
 
 **Per chi compila i report:** [apri l’app](https://kkvara.github.io/ploom-reportage/) o consulta la [guida al primo report](docs/guida-utente.md).
 
-## Prossima versione in progettazione
+## Sviluppo della versione 1.0
+
+Sul branch `feature/1.0-offline` è disponibile il primo incremento del motore offline (1.4.0). I [risultati M0 e M1](docs/stato-progetto.md) indicano copertura, limiti e prove ancora da svolgere.
 
 L’obiettivo è ridurre il tempo di revisione degli appunti liberi, mantenendo verificabile ogni frase del report. Il [brainstorming](docs/brainstorming-reportage.md) descrive le modalità proposte Offline, Smart online senza AI e AI con provider. Il [piano di sviluppo](docs/piano-reportage.md) raccoglie le prime modifiche al motore locale, i casi di prova e i criteri di valutazione.
 

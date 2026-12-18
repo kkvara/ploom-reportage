@@ -1,4 +1,26 @@
-# Stato del progetto — 3 dicembre 2026
+# Stato del progetto
+
+## Sviluppo 1.0 · M0 e M1
+
+Base `7446d52` (0.9.1), branch `feature/1.0-offline`, motore locale 1.4.0. Il risultato riguarda i casi di accettazione del [piano](piano-reportage.md). La naturalità sui turni di lavoro e il tempo risparmiato restano da misurare.
+
+| Verifica | 0.9.1 | M1 |
+| --- | --- | --- |
+| Vitest | 44 superati | 49 superati |
+| TypeScript e build PWA | riusciti | riusciti |
+| Playwright desktop e mobile emulato | 27 superati, 1 saltato | 29 superati, 1 saltato |
+
+Playwright ha usato il binario Chromium di sistema su build isolate. La suite esegue il download PDF su desktop e salta esplicitamente la replica mobile. Il nuovo scenario verifica in modalità aereo entrambe le fasi di affluenza, modifica della bozza e riapertura.
+
+La [baseline sintetica](../tests/fixtures/offline-091.json) registra input, testo delle tre sezioni e avvisi effettivi della 0.9.1 a impostazioni predefinite, variante 0, input in Attività. I [test M1](../tests/offline-m1.test.ts) usano gli stessi input e verificano i fatti consentiti. Per esempio, nella baseline il contatore a 15 e l’appunto «16 vendite» davano zero avvisi. M1 segnala entrambi i valori e conserva i dati originali.
+
+Il ripristino è stato verificato in un IndexedDB simulato isolato, confrontando appunti e testo salvato anche su un archivio preesistente. Nel repository è presente soltanto il backup sintetico ripetibile. Su quattro report completati da appunti, a parità di impostazioni, i due motori hanno prodotto lo stesso testo in quattro casi su quattro. M1 ha indicizzato 33 passaggi originali. Nessuno ha attivato le nuove formulazioni. Il campione conferma la tracciabilità dei passaggi e lascia ancora da dimostrare un vantaggio editoriale sul campo.
+
+Il percorso guidato continua a usare le condizioni e le formulazioni configurate.
+
+**Limiti attuali.** Il riconoscimento di proposizioni copre famiglie circoscritte. Il testo ambiguo può ancora richiedere revisione. Un orario dopo mezzanotte mantiene l’ordine di dettatura. Le evidenze contengono gli intervalli degli appunti; selezione della frase in interfaccia e allineamento dopo modifiche manuali sono lavoro M2. La memoria delle correzioni rimane M3. Prima del rilascio restano la prova su Safari/iPhone e Chrome/Android fisici e il confronto editoriale su serate tenute fuori dallo sviluppo.
+
+## Stato della versione pubblicata · 3 dicembre 2026
 
 La versione pubblicata comprende il questionario a più livelli, il motore locale 1.3.0 e gli approfondimenti per i report brevi. Il Worker pubblico è attivo. Gemini ha generato un report nella prova dell’utente. Per Claude, Groq e OpenAI sono stati verificati gli adattatori con risposte simulate.
 
