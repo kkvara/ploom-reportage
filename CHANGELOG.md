@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0 in sviluppo — M2
+
+- Motore locale 1.5.0. Ogni passaggio collega testo e fonti correnti anche in presenza di deduplicazione, referenze e relazioni tra risposte guidate.
+- Consultazione delle fonti direttamente dall’editor, con estratto evidenziato degli appunti e verifica della corrispondenza della sezione dopo modifica, rigenerazione o ripristino.
+- Nuove rese per successioni esplicite tra postazioni, giudizi con quantità e accordi grammaticali. Composizione dei paragrafi sensibile ai cambi di tema. Domande facoltative sui giudizi privi di referente.
+- Scheda privata A/B riproducibile con baseline 0.9.1, input identici e ordine casuale. Il formato del backup resta v1.
+
 ## 1.0 in sviluppo — M0 e M1
 
 - Registrata la risposta 0.9.1 sui nove scenari del piano, con due input per la coppia sulla negazione. Aggiunto un backup sintetico prodotto dal vecchio codice.

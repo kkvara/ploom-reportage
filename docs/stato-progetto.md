@@ -1,6 +1,18 @@
 # Stato del progetto
 
-## Sviluppo 1.0 · M0 e M1
+## Sviluppo 1.0 · M2
+
+Il branch `feature/1.0-offline` introduce il motore 1.5.0. Il pulsante **Fonti** di ogni sezione apre il confronto con la generazione locale corrente. Ciascun passaggio espone gli appunti evidenziati nel contesto o le risposte utilizzate. Le formulazioni deduplicate mantengono le fonti di entrambe le occorrenze. I confronti impliciti e le relazioni guidate possono mostrare più fonti.
+
+I collegamenti vengono ricostruiti alla consultazione. Se il testo della sezione, la variante o i dati correnti producono una bozza differente, il pannello consente di consultare gli input. Questa scelta protegge i testi corretti manualmente e permette di riaprire i backup v1 senza migrazione. L’unità verificabile è il passaggio generato, che può contenere più frasi sorrette dallo stesso insieme di fonti.
+
+La composizione riconosce sequenze esplicite tra postazioni e giudizi riferiti a persone, conserva grado e attribuzione e tiene conto di un cambio di tema per separare paragrafi lunghi. Gli avvisi includono domande mirate per giudizi senza referente. Sui quattro report completati dell’archivio privato la resa complessiva resta identica alla 0.9.1. I benefici linguistici osservati riguardano per ora i casi sintetici. Naturalezza percepita e tempo di revisione richiedono rilevazioni umane.
+
+**Verifiche M2.** Superati 55 test Vitest, compilazione TypeScript e build PWA. Playwright su Chromium ha superato 31 prove desktop e mobile emulato, inclusa la consultazione delle fonti senza rete e il controllo dopo una modifica manuale. Come nella baseline, il test PDF è configurato per il solo desktop. Safari su iPhone e Chrome su Android fisici restano da verificare.
+
+**Passaggio a M3.** La raccolta delle correzioni esistente offre esempi per distinguere rettifiche del turno e preferenze editoriali. La prossima milestone dovrà introdurre conferma esplicita, disattivazione, cancellazione e ripristino delle preferenze, con prove di compatibilità con i backup v1.
+
+## Risultati precedenti · M0 e M1
 
 Base `7446d52` (0.9.1), branch `feature/1.0-offline`, motore locale 1.4.0. Il risultato riguarda i casi di accettazione del [piano](piano-reportage.md). La naturalità sui turni di lavoro e il tempo risparmiato restano da misurare.
 
@@ -18,7 +30,7 @@ Il ripristino è stato verificato in un IndexedDB simulato isolato, confrontando
 
 Il percorso guidato continua a usare le condizioni e le formulazioni configurate.
 
-**Limiti attuali.** Il riconoscimento di proposizioni copre famiglie circoscritte. Il testo ambiguo può ancora richiedere revisione. Un orario dopo mezzanotte mantiene l’ordine di dettatura. Le evidenze contengono gli intervalli degli appunti; selezione della frase in interfaccia e allineamento dopo modifiche manuali sono lavoro M2. La memoria delle correzioni rimane M3. Prima del rilascio restano la prova su Safari/iPhone e Chrome/Android fisici e il confronto editoriale su serate tenute fuori dallo sviluppo.
+**Limiti rilevati in M1.** Il riconoscimento di proposizioni copre famiglie circoscritte. Il testo ambiguo può ancora richiedere revisione. Un orario dopo mezzanotte mantiene l’ordine di dettatura. Le evidenze contengono gli intervalli degli appunti; selezione della frase in interfaccia e allineamento dopo modifiche manuali sono lavoro M2. La memoria delle correzioni rimane M3. Prima del rilascio restano la prova su Safari/iPhone e Chrome/Android fisici e il confronto editoriale su serate tenute fuori dallo sviluppo.
 
 ## Stato della versione pubblicata · 3 dicembre 2026
 

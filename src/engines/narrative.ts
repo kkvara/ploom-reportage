@@ -1,3 +1,4 @@
+import type {Passage} from './passage';
 import {reportObservation} from './observations';
 import type {Settings,Answer,Question} from '../types';
 import {narrateEvidence,type Evidence} from './evidence';
@@ -25,7 +26,19 @@ function recognize(e:Evidence,variant:number):Point{
  if(preference){
   const [,audience,negative,verb,degree,subject]=preference;
   const feedback=(negative??'')+verb.toLowerCase();
-  return point('Per quanto riguarda '+subject+', '+feedback+(degree?' '+degree.trim():'')+' '+audience+'.');
+  if(!/^(?:il|lo|la|l['’])\s*[\p{L} -]+$/u.test(subject)||/\b(?:ma|però|perché|che|mentre|e)\b/i.test(subject))return point(cap(input)+'.');
+  return point(cap(subject)+' '+feedback+(degree?' '+degree.trim():'')+' '+audience+'.');
+ }
+ // The sequence comes from the explicit "prima ... poi" in the note.
+ const stations=input.match(/^(?:abbiamo lavorato |team )?prima (al desk|ai tavoli|all'esterno|all'interno),? poi (al desk|ai tavoli|all'esterno|all'interno)$/i);
+ if(stations)return point(`L’attività si è svolta prima ${stations[1]} e poi ${stations[2]}.`);
+ // Keep the quantity and reported judgement attached to the same group.
+ const opinion=input.match(/^((?:una|due|tre|quattro|alcune|diverse|molte) person[ae]) (?:ha|hanno) trovato (il dispositivo|la pochette|il desk|la postazione|il profumo) (non |poco |troppo |molto |abbastanza )?(comod[oa]|scomod[oa]|pratic[oa]|intens[oa]|pesante|legger[oa])$/i);
+ if(opinion){
+  const [,people,subject,degree='',adjective]=opinion;
+  const agreement=subject.toLowerCase().startsWith('la ')?'a':'o';
+  const descriptor=adjective.replace(/[oa]$/i,agreement);
+  return point(`Secondo ${people.toLowerCase()}, ${subject.toLowerCase()} è risultat${agreement} ${degree}${descriptor}.`);
  }
  const observed=reportObservation(input,variant);if(observed)return observed;
  const phase=input.match(/^(all'inizio|inizialmente|nella prima metà|nella seconda metà|a fine serata|dopo la partita|prima della partita)[,:]? (.+)$/i);
@@ -131,18 +144,18 @@ export function guidedOpening(q:Question,v:Answer,stock:Question|undefined,lengt
  return guidedNarratives[q.id]?.[String(v)]??'';
 }
 export function guidedRelations(a:Record<string,Answer>,length:Settings['length'],variant=0){
- if(length==='breve')return {attivita:[],prodotto:[],format:[]} as Record<string,string[]>;
- const result:Record<string,string[]>={attivita:[],prodotto:[],format:[]};
+ const result:Record<string,{text:string;ids:string[]}[]>={attivita:[],prodotto:[],format:[]};
+ if(length==='breve')return result;
  const aspects=Array.isArray(a.caratteristiche)?a.caratteristiche:[];
- if(aspects.some(x=>['Design','Colorazioni'].includes(x))&&aspects.some(x=>['Applicazione','Autonomia','Durata della sessione'].includes(x)))result.prodotto.push('I commenti hanno riguardato sia l’aspetto estetico del dispositivo sia le sue funzioni d’uso, offrendo riscontri su dimensioni diverse del prodotto.');
+ if(aspects.some(x=>['Design','Colorazioni'].includes(x))&&aspects.some(x=>['Applicazione','Autonomia','Durata della sessione'].includes(x)))result.prodotto.push({ids:['caratteristiche'],text:'I commenti hanno riguardato sia l’aspetto estetico del dispositivo sia le sue funzioni d’uso, offrendo riscontri su dimensioni diverse del prodotto.'});
  const places=Array.isArray(a.luogo)?a.luogo:[];
- if(places.includes('Ai tavoli')&&places.includes('Presso il desk'))result.format.push('Lo svolgimento ha coinvolto due spazi distinti: i tavoli e la postazione dedicata. L’esperienza è stata quindi distribuita tra il contatto presso le sedute e l’attività al desk.');
- if(a.affluenza==='Sempre alta'&&(a.ricambio==='Lento'||a.ricambio==='Quasi assente'))result.attivita.push(variant%2?'Pur con una presenza numerosa nel locale, le persone sedute ai tavoli sono cambiate poco durante l’attività.':'L’elevata affluenza si è accompagnata a un avvicendamento limitato: la sala era frequentata, mentre la composizione dei tavoli variava poco.');
- if(a.affluenza==='Alta nella prima metà'&&a.variazione==='È diminuita')result.attivita.push(variant%2?'Il quadro della serata comprende quindi una prima fase molto frequentata e una successiva riduzione delle presenze.':'La concentrazione di persone della prima metà va letta insieme al calo osservato nel corso dell’attività.');
- if(aspects.includes('Impugnatura')&&aspects.includes('Design'))result.prodotto.push('Sul piano più concreto, gli interlocutori hanno preso in considerazione sia la forma del dispositivo sia il modo in cui si tiene in mano.');
- if(aspects.includes('Autonomia')&&aspects.includes('Durata della sessione'))result.prodotto.push('Le osservazioni sulla durata hanno riguardato due aspetti distinti: l’autonomia complessiva del dispositivo e il tempo a disposizione per la singola sessione.');
+ if(places.includes('Ai tavoli')&&places.includes('Presso il desk'))result.format.push({ids:['luogo'],text:'Lo svolgimento ha coinvolto due spazi distinti: i tavoli e la postazione dedicata. L’esperienza è stata quindi distribuita tra il contatto presso le sedute e l’attività al desk.'});
+ if(a.affluenza==='Sempre alta'&&(a.ricambio==='Lento'||a.ricambio==='Quasi assente'))result.attivita.push({ids:['affluenza', 'ricambio'],text:variant%2?'Pur con una presenza numerosa nel locale, le persone sedute ai tavoli sono cambiate poco durante l’attività.':'L’elevata affluenza si è accompagnata a un avvicendamento limitato: la sala era frequentata, mentre la composizione dei tavoli variava poco.'});
+ if(a.affluenza==='Alta nella prima metà'&&a.variazione==='È diminuita')result.attivita.push({ids:['affluenza', 'variazione'],text:variant%2?'Il quadro della serata comprende quindi una prima fase molto frequentata e una successiva riduzione delle presenze.':'La concentrazione di persone della prima metà va letta insieme al calo osservato nel corso dell’attività.'});
+ if(aspects.includes('Impugnatura')&&aspects.includes('Design'))result.prodotto.push({ids:['caratteristiche'],text:'Sul piano più concreto, gli interlocutori hanno preso in considerazione sia la forma del dispositivo sia il modo in cui si tiene in mano.'});
+ if(aspects.includes('Autonomia')&&aspects.includes('Durata della sessione'))result.prodotto.push({ids:['caratteristiche'],text:'Le osservazioni sulla durata hanno riguardato due aspetti distinti: l’autonomia complessiva del dispositivo e il tempo a disposizione per la singola sessione.'});
  const materials=Array.isArray(a.materiali)?a.materiali:[];
- if(materials.includes('Foto Polaroid')&&materials.includes('Pochette')&&materials.includes('Body Mist'))result.format.push(variant%2?'Il format ha riunito la componente fotografica della Polaroid e i materiali dedicati all’experience, con Body Mist e pochette presenti nello stesso allestimento.':'Accanto alla parte fotografica, l’allestimento prevedeva una componente dedicata ai due articoli del format, il Body Mist e la pochette.');
+ if(materials.includes('Foto Polaroid')&&materials.includes('Pochette')&&materials.includes('Body Mist'))result.format.push({ids:['materiali'],text:variant%2?'Il format ha riunito la componente fotografica della Polaroid e i materiali dedicati all’experience, con Body Mist e pochette presenti nello stesso allestimento.':'Accanto alla parte fotografica, l’allestimento prevedeva una componente dedicata ai due articoli del format, il Body Mist e la pochette.'});
  return result;
 }
 // Add supported explanations, not invented outcomes. Respect user-customized
@@ -152,10 +165,24 @@ export function developGuided(q:Question,v:Answer,stock:Question|undefined,lengt
  return developments[q.id]?.[String(v)]??'';
 }
 
-export function composeParagraphs(sentences:string[],length:Settings['length']){
- const seen=new Set<string>();const distinct=sentences.map(s=>s.trim()).filter(s=>{const key=s.toLocaleLowerCase().replace(/\s+/g,' ');if(!s||seen.has(key))return false;seen.add(key);return true;});
+export function composeParagraphs(passages:Passage[],length:Settings['length']){
  const target=length==='breve'?1000:length==='esteso'?110:85;
- const paragraphs:string[]=[];let current:string[]=[];let words=0;
- for(const sentence of distinct){const count=sentence.split(/\s+/).length;if(current.length&&words+count>target){paragraphs.push(current.join(' '));current=[];words=0;}current.push(sentence);words+=count;}
- if(current.length)paragraphs.push(current.join(' '));return paragraphs.join('\n\n');
+ const paragraphs:string[]=[];
+ let current:string[]=[];
+ let words=0;
+ let lastTopic:string|undefined;
+ for(const {text,topic} of passages){
+  const count=text.split(/\s+/).length;
+  const topicChanged=topic&&lastTopic&&topic!==lastTopic;
+  if(current.length&&(words+count>target||(length!=='breve'&&words>=40&&topicChanged))){
+   paragraphs.push(current.join(' '));
+   current=[];
+   words=0;
+  }
+  current.push(text);
+  words+=count;
+  lastTopic=topic;
+ }
+ if(current.length)paragraphs.push(current.join(' '));
+ return paragraphs.join('\n\n');
 }

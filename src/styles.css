@@ -7,3 +7,5 @@
 @media(max-width:380px){.main-content{padding-inline:16px}.start-panel{padding:22px}.start-panel>div:first-child{max-width:85%}.report-illustration{right:-105px}.general-fields{grid-template-columns:1fr}.home-metrics{grid-template-columns:1fr}.home-metrics>div:last-child{grid-column:auto}.topbar{padding-inline:16px}.connection{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media print{.sidebar,.topbar,.bottom-nav,.input-panel,.editor-controls,.editor-heading,.output-actions,.exports,.section-actions,.follow-up,.privacy-note,.toast{display:none!important}.main-shell{margin:0;width:100%}.main-content{padding:0}.editor-grid{display:block}.output-panel{border:0}.output-section textarea{height:auto;overflow:visible}}
+
+.source-context { white-space: pre-wrap; overflow-wrap: anywhere; }

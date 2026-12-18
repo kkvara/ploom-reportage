@@ -1,3 +1,4 @@
+import {answerSources,mergePassages,type Passage,type PassageSource} from './passage';
 import {extractNoteEvidence,type NoteEvidence} from './note-evidence';
 import {editDictation} from './note-plan';
 import {describeSelection} from './observations';
@@ -19,7 +20,6 @@ export function formalize(raw:string,settings:Pick<Settings,'dictionary'>){
  t=t.replace(/\bnon il team ha\b/gi,'il team non ha').replace(/\bnon il team si è\b/gi,'il team non si è');
  return t.split(/\n+/).map(p=>p.trim()).filter(Boolean).map(p=>p.charAt(0).toLocaleUpperCase('it')+p.slice(1)+( /[.!?…]$/.test(p)?'':'.')).join('\n\n');
 }
-function unique(items:string[]){const seen=new Set<string>();return items.filter(item=>{const key=item.toLocaleLowerCase().replace(/\s+/g,' ').trim();if(seen.has(key))return false;seen.add(key);return true;});}
 const readable=(v:Answer)=>Array.isArray(v)?v.join(', '):String(v);
 function composeAnswer(q:Question,v:Answer,a:Record<string,Answer>,s:Settings,variant:number):string{
  if(isUnknown(v))return '';
@@ -72,43 +72,61 @@ export function suggestions(r:Report){
  for(const section of sections){const length=r.method==='notes'?r.notes[section].trim().length:r.questionnaire.filter(q=>q.section===section&&isAnswered(a[q.id])&&!isUnknown(a[q.id])).length*55;if(length<100)result.push({section,question:prompts[section]});}
  return result;
 }
-export function generateLocal(r:Report,s:Settings):{text:SectionText;warnings:string[];evidence:NoteEvidence[]}{
+export function generateLocal(r:Report,s:Settings):{text:SectionText;warnings:string[];evidence:NoteEvidence[];passages:Record<Section,Passage[]>}{
  const skill=s.skills.find(x=>x.id===r.skillId);
  if(!skill?.localCompatible)throw new Error('Questa skill non ha regole locali dedicate. Puoi generare un prompt per AI.');
  const text=emptyText();const warnings:string[]=[];
+ const passages:Record<Section,Passage[]>={attivita:[],prodotto:[],format:[]};
  const facts=r.method==='notes'?extractNoteEvidence(r.notes,r.questionnaire):[];
  if(r.method==='notes'){
   for(const section of sections){
-   const evidence=facts.filter(item=>item.section===section);const sentences:string[]=[];let uncertain=0;
+   const evidence=facts.filter(item=>item.section===section);const items=passages[section];let uncertain=0;
    for(const e of evidence){
+    const sources:PassageSource[]=[{kind:'note',section:e.originalSection,start:e.start,end:e.end,value:e.source}];
+    // An elliptical comparison refers back to the preceding named object.
+    if(e.observation?.comparison){
+     const prior=items.at(-1);
+     if(prior)sources.unshift(...prior.sources);
+    }
+    const topic=e.observation?.attribute??(e.kind==='osservazione'?undefined:e.kind);
     if(e.review)warnings.push(e.review);
     const count=e.source.match(/^(\d+) (vendite|trial)[.!;]?$/i);
     if(count&&r.counters){
      const key=count[2].toLowerCase() as 'vendite'|'trial';
      if(Number(count[1])!==r.counters[key])warnings.push(`Verifica ${key}: ${count[1]} negli appunti, ${r.counters[key]} nel contatore. Quale valore confermi?`);
     }
-    if(e.rendering){sentences.push(formalize(e.rendering,s));continue;}
+    if(e.rendering){items.push({text:formalize(e.rendering,s),topic,sources});continue;}
     const fact=e.question;
-    if(fact){sentences.push(composeAnswer(fact.question,fact.value,{},s,r.variant));continue;}
+    if(fact){items.push({text:composeAnswer(fact.question,fact.value,{},s,r.variant),topic,sources});continue;}
     const source=editDictation(cleanText(e.source));
     const result=developEvidence({...e,source},r.variant,s.length);
-    sentences.push(formalize(result.text,s));if(!result.recognized||e.uncertain)uncertain++;
+    items.push({text:formalize(result.text,s),topic,sources});if(!result.recognized||e.uncertain)uncertain++;
    }
    for(const q of r.questionnaire.filter(q=>q.section===section&&q.enabled)){
     const value=r.noteDetails?.[q.id];
-    if(isAnswered(value)&&value!==undefined)sentences.push(composeAnswer(q,value,r.noteDetails??{},s,r.variant));
+    if(isAnswered(value)&&value!==undefined)items.push({text:composeAnswer(q,value,r.noteDetails??{},s,r.variant),sources:answerSources(q,r.noteDetails??{})});
    }
-   text[section]=composeParagraphs(sentences,s.length);
+
    if(uncertain)warnings.push(`${titles[section]}: ${uncertain} passaggi conservati con rielaborazione prudente. Verifica ambiguità, refusi e riferimenti prima di completare il report.`);
   }
  }else{
   const a=effectiveAnswers(r.questionnaire,r.answers);warnings.push(...checkAnswers(r.questionnaire,r.answers));
   const relations=guidedRelations(a,s.length,r.variant);
-  for(const section of sections){const sentences=unique(visibleQuestions(r.questionnaire,r.answers).filter(q=>q.section===section&&isAnswered(a[q.id])).map(q=>composeAnswer(q,a[q.id],a,s,r.variant)).filter(Boolean));
-   text[section]=composeParagraphs([...sentences,...relations[section]],s.length);
+  for(const q of visibleQuestions(r.questionnaire,r.answers)){
+   if(isAnswered(a[q.id]))passages[q.section].push({text:composeAnswer(q,a[q.id],a,s,r.variant),sources:answerSources(q,a)});
   }
+  for(const section of sections){
+   for(const relation of relations[section]){
+    const sources=r.questionnaire.filter(q=>relation.ids.includes(q.id)).flatMap(q=>answerSources(q,a));
+    passages[section].push({text:relation.text,sources});
+   }
+  }
+ }
+ for(const section of sections){
+  passages[section]=mergePassages(passages[section]);
+  text[section]=composeParagraphs(passages[section],s.length);
  }
  for(const section of sections){for(const word of s.avoid)if(word&&text[section].toLocaleLowerCase().includes(word.toLocaleLowerCase()))warnings.push(`${titles[section]}: verifica l’espressione da evitare «${word}».`);}
  if(!Object.values(text).some(Boolean))throw new Error('Aggiungi almeno un appunto o una risposta con informazioni utilizzabili.');
- return {text,warnings,evidence:facts};
+ return {text,warnings,evidence:facts,passages};
 }

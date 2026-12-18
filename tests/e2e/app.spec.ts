@@ -148,3 +148,24 @@ test('in modalità aereo sviluppa le due fasi e conserva la revisione',async({pa
  await page.getByRole('button',{name:/Verifica offline M1/}).click();
  await expect(output).toHaveValue('Testo verificato offline.');
 });
+
+test('consulta la fonte nel contesto offline e rileva modifiche manuali',async({page,context})=>{
+ await page.goto('/');
+ await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
+ await page.reload();
+ await context.setOffline(true);
+ await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();
+ await page.getByPlaceholder('Affluenza, andamento').fill('Prima al desk poi ai tavoli.');
+ await page.getByRole('button',{name:'Genera',exact:true}).click();
+ const sources=page.getByRole('button',{name:'Fonti di Attività'});
+ await sources.click();
+ const dialog=page.getByRole('dialog',{name:'Fonti · Attività'});
+ await dialog.getByText('L’attività si è svolta prima al desk e poi ai tavoli.',{exact:true}).click();
+ await dialog.getByText('Vedi nel contesto').click();
+ await expect(dialog.locator('mark')).toHaveText('Prima al desk poi ai tavoli.');
+ await dialog.getByRole('button',{name:'Chiudi'}).click();
+ await page.getByLabel('Report Attività').fill('Revisione del team.');
+ await sources.click();
+ await expect(dialog.getByText(/Il testo salvato differisce/)).toBeVisible();
+ await expect(dialog.locator('mark')).toHaveCount(0);
+});

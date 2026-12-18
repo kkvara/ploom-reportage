@@ -93,6 +93,12 @@ export function extractNoteEvidence(notes:SectionText, questionnaire:Question[])
      if(part.observation?.attribute==='giudizio'&&part.observation.entity==='prezzo'){
       review.push('A quale prodotto si riferiva il commento sul prezzo?');
      }
+     if(/^(?:non )?(?:è piaciut[oa]|piaceva)(?: (?:molto|poco))?[.!]?$/i.test(part.source)){
+      review.push('A quale elemento si riferiva il giudizio e chi lo ha espresso?');
+     }
+     if(/^(?:poco|molto) interesse[.!]?$/i.test(part.source)){
+      review.push('Verso quale proposta è stato osservato questo interesse?');
+     }
      if(/^stesso discorso dell.altra volta[.!]?$/i.test(part.source)){
       review.push('Quale dettaglio si è ripetuto in questa attivazione?');
      }

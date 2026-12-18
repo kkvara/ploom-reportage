@@ -37,3 +37,17 @@ Per ogni caso conservare quattro risultati distinti: motore locale da testo libe
 Valutare su scala 0–2: fatti preservati, informazioni mancanti o inventate, negazioni/incertezza, cronologia, grammatica, registro, ripetizioni e leggibilità. Un solo fatto inventato sostanziale impedisce l'approvazione, anche se il testo è scorrevole. La lunghezza non è un punteggio da massimizzare.
 
 I test automatici verificano casi circoscritti: negazioni, zero, singolare/plurale, orari, incoerenze, condizioni annidate, referenze deselezionate, isolamento dei prompt e dati mancanti. Non dimostrano l'assenza universale di errori semantici. Le correzioni raccolte devono essere revisionate prima di cambiare regole o formulazioni.
+
+## Confronto privato tra la 0.9.1 e il branch 1.0
+
+Dalla radice del branch di sviluppo installare le dipendenze con `npm ci`. Preparare un secondo checkout del commit di riferimento, anch’esso con le dipendenze installate. Eseguire:
+
+```sh
+git worktree add --detach ../ploom-baseline-091 7446d52
+npm ci --prefix ../ploom-baseline-091
+node scripts/benchmark-offline.mjs /percorso/backup.json ../ploom-baseline-091
+```
+
+Lo script convalida il backup e seleziona i report completati da appunti con skill locale. Ricostruisce le due bozze con le stesse impostazioni e la stessa variante. Scrive nel percorso ignorato `output/confronto-*/` una scheda privata in Markdown e una chiave separata. Il backup e il testo salvato restano intatti. La scheda contiene appunti di lavoro e va conservata privatamente.
+
+Per la lettura in cieco aprire solo `scheda.md`. Ogni caso contiene gli appunti e le bozze A e B in ordine casuale. Su bozze differenti misurare i secondi di revisione e segnare i fatti omessi, alterati o aggiunti. Valutare naturalezza e chiarezza da 1 a 5. Annotare se la seconda lettura è stata facilitata dal ricordo della prima. Consultare `chiave.json` dopo la valutazione. Calcolare separatamente le mediane sui casi differenti e indicare quanti casi erano identici. Con tutte le bozze identiche, il campione non misura un vantaggio di scrittura.
