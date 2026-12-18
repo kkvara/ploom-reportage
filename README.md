@@ -6,6 +6,10 @@ Applicazione PWA in italiano per trasformare appunti e risposte guidate in repor
 
 **Per chi compila i report:** [apri l’app](https://kkvara.github.io/ploom-reportage/) o consulta la [guida al primo report](docs/guida-utente.md).
 
+## Prossima versione in progettazione
+
+L’obiettivo è ridurre il tempo di revisione degli appunti liberi, mantenendo verificabile ogni frase del report. Il [brainstorming](docs/brainstorming-reportage.md) descrive le modalità proposte Offline, Smart online senza AI e AI con provider. Il [piano di sviluppo](docs/piano-reportage.md) raccoglie le prime modifiche al motore locale, i casi di prova e i criteri di valutazione.
+
 ## Avvio rapido
 
 Richiede Node.js 22.12+ (verificato con Node 24.20.0) e npm. Dal terminale nella cartella del progetto:
