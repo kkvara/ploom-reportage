@@ -1,4 +1,5 @@
-import {matchSmart,packSchema,smartInput} from '../src/engines/language-pack';
+import {reviewItalian} from './italian-review';
+import {packSchema,smartInput} from '../src/engines/language-pack';
 import rules from '../public/lingua/it-reportage-1.json';
 const smartPack=packSchema.parse(rules);
 import {z} from 'zod';
@@ -29,7 +30,7 @@ export default {async fetch(request:Request,env:Env):Promise<Response>{
  if(smart){
   try{
    const input=smartInput.parse(JSON.parse(new TextDecoder().decode(bytes)));
-   return reply(matchSmart(input,smartPack));
+   return reply(reviewItalian(input,smartPack));
   }catch{return reply({error:'invalid'},400);}
  }
  let parsed;try{parsed=schema.safeParse(JSON.parse(new TextDecoder().decode(bytes)));}catch{return reply({error:'invalid'},400);}

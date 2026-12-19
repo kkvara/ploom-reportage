@@ -1,6 +1,23 @@
 # Stato del progetto
 
-## Sviluppo 1.0 · M5
+## Sviluppo 1.0 · M6
+
+Il motore 1.9.0 riconosce alcuni nessi di causa, sequenze temporali e riferimenti impliciti fra prova e giudizio. Il Worker sperimentale compone richieste, obiezioni e decisioni esplicite. L’editor segnala se il risultato Smart coincide con quello locale o quali sezioni differiscono. [Esempi di confronto](confronto-m6.md) e [metodo](motore-e-benchmark.md#dettatura-e-confronto-m6).
+
+| Confronto | Risultato |
+| --- | --- |
+| M5 e M6 sui due report di sviluppo | Distanza complessiva dal testo confermato da 786 a 784 parole |
+| M5 e M6 sugli altri due report già usati nelle verifiche | Da 588 a 587 parole |
+| Smart e Offline con pacchetto, sei casi sintetici | Tre testi diversi e tre identici |
+| Smart e Offline con pacchetto, quattro report privati | Tre confrontabili, tutti identici. Un report senza frammenti idonei |
+
+Il confronto privato è stato eseguito sul computer, senza invio al Worker remoto o a provider. Tre bozze locali su quattro cambiano, con sequenze numeriche invariate. La distanza totale dal testo salvato passa da 1.374 a 1.371 operazioni sulle parole. È una differenza piccola e il campione è già noto. La misura non dimostra un risparmio di tempo. I riferimenti sintetici dell’assistente servono a ispezionare le formulazioni. Il confronto con un provider dell’app e la revisione umana indipendente restano aperti.
+
+**Verifiche M6.** Superati 84 test Vitest e 47 prove Playwright su Chromium desktop e mobile emulato, inclusi i percorsi Smart con Wrangler locale. Esclusa la replica mobile della prova PDF. Build standard e sperimentale verificate. Restano da provare iPhone e Android fisici.
+
+**Decisione per M7.** Tenere Smart facoltativo e sperimentale. Dare priorità ai dettati lunghi fuori copertura e alle attribuzioni ambigue. La [roadmap](piano-reportage.md) indica le misure da raccogliere prima di estendere il servizio.
+
+## Risultati precedenti · M5
 
 Il motore 1.8.0 compone frasi a partire da osservazioni riconosciute sull’affluenza, sulle interazioni e sul gradimento. Può accostare due pareri opposti sullo stesso oggetto mostrando entrambi gli appunti in **Fonti**. I nuovi passaggi usano la memoria di stile e il dizionario esistenti. La stessa grammatica è disponibile nel percorso locale e nella fase sul dispositivo del prototipo Smart.
 

@@ -99,3 +99,34 @@ test('integra il Worker locale con il pannello delle fonti Smart',async({page})=
  await dialog.getByText('Vedi nel contesto').click();
  await expect(dialog.locator('mark')).toHaveText('Verso le 00:30, ci siamo alternati al desk.');
 });
+
+test('Smart distingue una richiesta da una prova e ricostruisce le fonti offline',async({page,context})=>{
+ test.skip(process.env.M4_LOCAL_WORKER!=='true'||process.env.VITE_SMART_ENDPOINT!=='http://127.0.0.1:8787/api/smart','Richiede Wrangler locale');
+ await page.goto('/');
+ await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();
+ const input='Verso le 23 circa, in tre ci hanno chiesto il prezzo ma non hanno voluto provare il dispositivo.';
+ await page.getByPlaceholder('Affluenza, andamento').fill(input);
+ await page.getByLabel('Cosa vuoi ottenere?').selectOption('smart');
+ page.once('dialog',dialog=>dialog.accept());
+ await page.getByRole('button',{name:'Genera',exact:true}).click();
+ await expect(page.getByLabel('Report Attività')).toHaveValue('Verso le 23 circa, tre persone hanno chiesto informazioni sul prezzo, ma non hanno voluto provare il dispositivo.');
+ await expect(page.getByText(/Smart ha modificato la formulazione in Attività/)).toBeVisible();
+ await context.setOffline(true);
+ await page.getByRole('button',{name:'Fonti di Attività'}).click();
+ const dialog=page.getByRole('dialog',{name:'Fonti · Attività'});
+ await dialog.getByText(/tre persone hanno chiesto/).click();
+ await dialog.getByText('Vedi nel contesto').click();
+ await expect(dialog.locator('mark')).toHaveText(input);
+});
+
+test('segnala la parità con la stessa variante locale',async({page,context})=>{
+ test.skip(!process.env.VITE_SMART_ENDPOINT,'Richiede la build di prova Smart');
+ await context.route(process.env.VITE_SMART_ENDPOINT!,route=>route.fulfill({json:{version:pack.version,rules:[]}}));
+ await page.goto('/');
+ await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();
+ await page.getByPlaceholder('Affluenza, andamento').fill('All’inizio poca gente poi alle 23 locale pieno.');
+ await page.getByLabel('Cosa vuoi ottenere?').selectOption('smart');
+ page.once('dialog',dialog=>dialog.accept());
+ await page.getByRole('button',{name:'Genera',exact:true}).click();
+ await expect(page.getByText('Smart ha prodotto lo stesso testo del motore locale.')).toBeVisible();
+});

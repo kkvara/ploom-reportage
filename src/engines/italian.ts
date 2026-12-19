@@ -1,3 +1,4 @@
+import {contextClause,trialFeedback} from './discourse';
 import type {Passage} from './passage';
 
 const capitalize=(s:string)=>s[0].toLocaleUpperCase('it')+s.slice(1);
@@ -47,18 +48,32 @@ function approach(input:string){
 function clause(input:string,variant:number){
  const normalized=input.trim().replace(/\s+/g,' ');
  const phase=normalized.match(time);
- const rest=phase?.[2]??normalized;
- const text=attendance(rest)??feedback(rest,variant)??approach(rest);
+ const body=phase?.[2]??normalized;
+ const cause=body.match(/^(.+?),? ((?:forse|probabilmente) (?:per la pioggia|per il maltempo|per la partita|per il caldo|per il freddo|per il volume della musica))$/i);
+ const rest=cause?.[1]??body;
+ const text=attendance(rest)??feedback(rest,variant)??approach(rest)??contextClause(rest);
  if(!text)return;
- return phase?phase[1].toLowerCase()+', '+text:text;
+ return (phase?phase[1].toLowerCase()+', ':'')+text+(cause?', '+cause[2].toLowerCase():'');
 }
 
 export function composeItalian(raw:string,variant:number){
- const input=raw.trim().replace(/[.!;]$/,'');
+ const trial=trialFeedback(raw.trim());
+ if(trial)return trial;
+ const input=raw.trim().replace(/^(?:allora|ecco),\s+/i,'').replace(/[.!;]$/,'');
  if(/["«»“”]/.test(input))return;
- const parts=input.split(/(,?\s+(?:poi|ma|però|mentre|invece)\s+|,\s+(?=(?:alle|verso le|dalle|dopo le|nella seconda|a fine serata)\b))/i);
+ // The fronted reason stays attached only to its own main clause.
+ const reason=input.match(/^(?:siccome|dato che|visto che) (.+?), (.+)$/i);
+ if(reason){
+  const premise=clause(reason[1],variant);
+  const event=clause(reason[2],variant);
+  if(premise&&event)return 'Poiché '+premise+', '+event+'.';
+  return;
+ }
+ // The short contrast has its own length-aware rendering in narrative.
+ if(/^(?:tanta|molta) gente,? (?:ma |però )?pochi (?:si fermavano|si sono fermati)$/i.test(input))return;
+ const parts=input.split(/(,?\s+(?:poi|e poi|ma|però|mentre|invece|quindi|perché),?\s+|,\s+(?=(?:alle|verso le|dalle|dopo le|nella seconda|a fine serata)\b))/i);
  if(parts.length===1){
-  const text=time.test(input)?clause(input,variant):feedback(input,variant)??approach(input);
+  const text=time.test(input)||/ (forse|probabilmente) per /i.test(input)?clause(input,variant):feedback(input,variant)??approach(input);
   return text?capitalize(text)+'.':undefined;
  }
  const first=clause(parts[0],variant);
@@ -67,8 +82,9 @@ export function composeItalian(raw:string,variant:number){
  for(let i=1;i<parts.length;i+=2){
   const next=clause(parts[i+1],variant);
   if(!next)return;
-  const link=parts[i].replace(',','').trim().toLowerCase();
-  if(link==='poi')output+=time.test(parts[i+1])?'. '+capitalize(next):'. Successivamente, '+next;
+  const link=parts[i].replaceAll(',','').trim().toLowerCase();
+  if(link==='poi'||link==='e poi')output+=time.test(parts[i+1])?'. '+capitalize(next):'. Successivamente, '+next;
+  else if(link==='perché')output+=' perché '+next;
   else if(!link)output+='. '+capitalize(next);
   else if(link==='invece')output+='. Invece, '+next;
   else output+=', '+link+' '+next;

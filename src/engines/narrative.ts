@@ -1,3 +1,4 @@
+import {polishLongNote} from './discourse';
 import {composeItalian,refineDictation} from './italian';
 import type {Passage} from './passage';
 import {reportObservation} from './observations';
@@ -126,7 +127,7 @@ export function developEvidence(e:Evidence,variant:number,length:Settings['lengt
    if(points.every(item=>item.recognized))return point(points.map(item=>cap(item.text)+(length==='esteso'&&item.development?' '+item.development:'')).join(' '));
   }
  }
- return {text:refineDictation(polishDictation(e.source)),recognized:false};
+ return {text:refineDictation(polishLongNote(polishDictation(e.source))),recognized:false};
 }
 
 const developments:Record<string,Record<string,string>>={
@@ -177,7 +178,8 @@ export function composeParagraphs(passages:Passage[],length:Settings['length']){
  for(const {text,topic} of passages){
   const count=text.split(/\s+/).length;
   const topicChanged=topic&&lastTopic&&topic!==lastTopic;
-  if(current.length&&(words+count>target||(length!=='breve'&&words>=40&&topicChanged))){
+  const newPhase=length!=='breve'&&words>=18&&/^(?:a fine serata|nella seconda (?:parte|metà)|dopo la partita|in chiusura)(?:,| |\.)/i.test(text);
+  if(current.length&&(newPhase||words+count>target||(length!=='breve'&&words>=40&&topicChanged))){
    paragraphs.push(current.join(' '));
    current=[];
    words=0;

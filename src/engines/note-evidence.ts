@@ -1,3 +1,4 @@
+import {editorialAside} from './discourse';
 import {titles, type Question, type Section, type SectionText} from '../types';
 import {extractEvidence, type Evidence} from './evidence';
 import {noteClauses, organizeNotes, questionFact} from './note-plan';
@@ -89,6 +90,7 @@ export function extractNoteEvidence(notes:SectionText, questionnaire:Question[])
      const evidence=extractEvidence(part.source,section)[0];
      const suggested=part.observation?.suggestedSection;
      const review:string[]=[];
+     if(editorialAside.test(part.source)&&!/["«»“”]/.test(part.source))review.push("Indicazione di revisione negli appunti. Verifica il passaggio e specifica gli eventuali motivi mancanti.");
      if(suggested&&suggested!==section)review.push(`«${part.source}»: valuta la sezione ${titles[suggested]}.`);
      if(part.observation?.attribute==='giudizio'&&part.observation.entity==='prezzo'){
       review.push('A quale prodotto si riferiva il commento sul prezzo?');

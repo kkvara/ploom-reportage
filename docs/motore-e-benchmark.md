@@ -100,3 +100,22 @@ node scripts/benchmark-offline.mjs /percorso/backup.json tmp/m4-reference
 ```
 
 Per ciascun report il comando calcola la distanza di Levenshtein sulle parole tra ogni sezione generata e la corrispondente sezione salvata. Somma le distanze delle tre sezioni, ignorando punteggiatura e maiuscole. Se una coppia di sezioni richiede più di 25 milioni di confronti, restituisce `null` per quella misura. Le differenze di stile e gli errori fattuali hanno lo stesso peso in questa metrica. La valutazione della fedeltà richiede un controllo separato sugli appunti. I tempi di revisione vanno misurati durante l’uso.
+
+## Dettatura e confronto M6
+
+Nel motore 1.9.0 [discourse.ts](../src/engines/discourse.ts) riconosce le azioni del team, gli spostamenti, le soste e le prove con valutazione. [italian.ts](../src/engines/italian.ts) conserva il connettivo causale dichiarato e le ipotesi circoscritte alla proposizione. Quando manca una corrispondenza completa, rimane disponibile il percorso prudente con alcune correzioni di dettatura. La struttura del report e del backup resta invariata.
+
+Il collegamento fra una prova e un giudizio richiede un solo oggetto noto, accordo di genere e numero e nessun testo interposto. Anche con queste precauzioni il soggetto sottinteso può essere diverso. In **Fonti** controllare entrambe le frasi. Per i testi standard ed estesi una fase esplicita, per esempio «A fine serata», può aprire un paragrafo dopo almeno 18 parole.
+
+### Cosa aggiunge Smart
+
+Il [Worker](../worker/italian-review.ts) parte dalle 12 regole M4. Un lessico italiano redatto per il progetto combina il gruppo, la richiesta, l’eventuale reazione e le obiezioni sul prezzo. Mantiene separati intenzione, prova e acquisto. Il client reinserisce l’orario e può ricostruire la formulazione dalle regole salvate con il report. Restano i limiti M4 di 500 frammenti, 241 caratteri per frammento e 150 regole restituite. Le regole di base hanno priorità. Un frammento troppo lungo resta sul dispositivo. Nessun dataset esterno o servizio aggiuntivo.
+
+L’editor confronta il testo con quello ottenuto a parità di variante e preferenze locali, incluso il pacchetto se installato. Una differenza può dipendere anche da una regola M4 quando il pacchetto manca. L’avviso indica quali sezioni differiscono, senza stimare la qualità.
+
+### Ripetere le prove
+
+- `npm test` controlla anche 108 combinazioni di pause, ipotesi, orari e partecipazione in due varianti, 24 combinazioni di prova e giudizio, casi ambigui e limiti del Worker.
+- `node scripts/benchmark-m6.mjs` stampa il [confronto sintetico](confronto-m6.md) con il pacchetto installato. Per verificare l’integrazione HTTP eseguire le prove Playwright con Wrangler come in M4.
+- `node scripts/benchmark-m6.mjs /percorso/backup.json` esegue le stesse funzioni in memoria sul computer, senza invio HTTP. Stampa soltanto il numero di report completati, confrontabili e diversi. Non misura la latenza del servizio.
+- Per confrontare M5 e M6 creare una cartella vuota con `mkdir -p tmp/m5-reference`, estrarre `git archive 288faaa src skills | tar -x -C tmp/m5-reference` ed eseguire `node scripts/benchmark-offline.mjs /percorso/backup.json tmp/m5-reference`. Conservare localmente schede e chiavi private.

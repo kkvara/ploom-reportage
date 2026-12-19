@@ -58,7 +58,12 @@ export function Editor({report:r,settings:s,reports,update,notify,goProviders,sa
     const result=generateLocal(source,{...s,languagePack:pack});
     setHelp(source.method==='notes'?helpQuestions(source,result.text,s.length):[]);
     update({...withRevision(source,'Prima della generazione '+(smart?'Smart':'locale')),output:result.text,smartPack:smart?pack:undefined,model:undefined,outputEngines:allEngines(smart?'Smart':pack&&r.method==='notes'?'pacchetto':'locale'),warnings:result.warnings,status:'Da revisionare',engineVersion:ENGINE_VERSION,skillVersion:s.skills.find(x=>x.id===r.skillId)?.version??r.skillVersion});
-    notify('Report generato. Rileggilo prima di completarlo.');
+    if(smart){
+     // Compare against the same variant and the user's installed pack.
+     const local=generateLocal(source,s).text;
+     const changed=sections.filter(key=>result.text[key]!==local[key]).map(key=>titles[key]);
+     notify(changed.length?'Smart ha modificato la formulazione in '+changed.join(', ')+'. Verifica le fonti.':'Smart ha prodotto lo stesso testo del motore locale.');
+    }else notify('Report generato. Rileggilo prima di completarlo.');
    }catch(e){if(!abort.current?.signal.aborted||timedOut)notify(timedOut?'Smart non ha risposto in tempo. Puoi usare il motore locale.':(e as Error).message,true);}
    finally{clearTimeout(timer);if(smart){activeRequest.current=false;setBusy(false);abort.current=null;}}
    return;

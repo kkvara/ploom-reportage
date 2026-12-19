@@ -66,3 +66,9 @@ Dopo la generazione premi **Apri Airtable precompilato**: si apre una nuova sche
 ## Installazione
 
 Apri l’indirizzo HTTPS dell’app. Su iPhone, in Safari, scegli Condividi → Aggiungi alla schermata Home. Su Android usa Installa app o Aggiungi alla schermata Home nel menu del browser. Dopo il primo caricamento online, attendi Pronta offline. I report non si sincronizzano automaticamente tra PC e telefono: usa il backup per trasferirli.
+
+## Rivedere una dettatura nella versione di sviluppo M6
+
+Puoi dettare «Due persone hanno provato LYO Golden Pear. L’hanno trovata un po’ troppo dolce». Nella bozza il motore può collegare le due frasi. Da **Fonti di Prodotto** verifica chi ha espresso il giudizio e a quale referenza si riferiva. Se hai nominato più prodotti, ripeti il nome nella valutazione. Mantieni parole come «forse» quando stai proponendo una spiegazione incerta.
+
+Nelle build abilitate, scegli **Manuale → Appunti liberi → Smart sperimentale**. Leggi la destinazione prima di confermare l’invio dei frammenti. Il messaggio dopo la generazione indica se il testo è identico alla bozza locale o quali sezioni sono diverse. La prova non richiede una chiave AI personale. Per lasciare tutti gli appunti sul telefono scegli il motore locale.

@@ -91,6 +91,18 @@ Ipotesi di espansione fino a 10.000 esempi, da rivedere in base agli errori osse
 
 La parità di M4 fra pacchetto e Worker dipende dall’uso delle stesse formulazioni. Per giustificare Smart occorre identificare un’elaborazione aggiuntiva con vantaggio editoriale misurabile.
 
+## M6 · Dettatura, contesto e revisione Smart
+
+- [x] Trattare cause esplicite, ipotesi, spostamenti e cambi di fase su costrutti riconosciuti.
+- [x] Collegare prova e giudizio con riferimenti verificabili. Chiedere di chiarire il pronome quando il riferimento rimane ambiguo.
+- [x] Provare la grammatica del Worker con lessico italiano originale e mostrare le differenze rispetto alla stessa variante locale.
+- [x] Confrontare [sei dettati sintetici](confronto-m6.md) con bozze di riferimento redatte dall’assistente e ripetere il confronto privato con M5.
+- [ ] Misurare tempi e qualità su nuove serate riservate alla valutazione e su telefoni reali. Confrontare un provider esterno su input sintetici con configurazione autorizzata.
+
+## Prossimo obiettivo · M7
+
+Ampliare la copertura dei dettati lunghi con più argomenti e delle frasi con persone e prodotti diversi. Misurare quanti frammenti superano il limite Smart prima di decidere se dividerli sul dispositivo. Evitare di separare giudizi, negazioni e spiegazioni. Se le nuove regole si dimostrano utili e leggere, valutarne il trasferimento nel pacchetto offline. Mantenere Smart sperimentale finché la revisione in cieco non dimostra un vantaggio.
+
 ## Fasi successive e criteri di passaggio
 
 1. **Scrittura locale.** Ampliare le famiglie di frasi dove si concentrano le correzioni. Aggiungere revisore, collegamento frase-fonte e domande mirate. Verificare che cambiare variante non cambi i fatti.

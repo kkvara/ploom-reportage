@@ -11,7 +11,7 @@ function keyForNote(source:string){
  return source.trim().replace(/[.!;]$/,'').replace(/\s+/gu,' ').toLocaleLowerCase('it');
 }
 // Keep an explicit time or phase attached to its own observation.
-function separateTime(source:string){
+export function separateTime(source:string){
  const key=keyForNote(source);
  const prefix=key.match(/^((?:verso le|alle|dalle|dopo le) (?:[01]?\d|2[0-3])(?:[:.][0-5]\d)?(?: circa)?|a fine serata|all[’']inizio|nella (?:prima|seconda) metà),? (.+)$/u);
  return prefix?{time:prefix[1],note:prefix[2]}:{time:'',note:key};

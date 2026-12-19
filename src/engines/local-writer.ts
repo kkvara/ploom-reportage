@@ -1,3 +1,4 @@
+import {adjacentFeedback} from './discourse';
 import {pairOpinions} from './italian';
 import {renderRule} from './language-pack';
 import {applyStyle} from './style-memory';
@@ -84,7 +85,7 @@ export function generateLocal(r:Report,s:Settings):{text:SectionText;warnings:st
  if(r.method==='notes'){
   for(const section of sections){
    const evidence=facts.filter(item=>item.section===section);const items=passages[section];let uncertain=0;
-   for(const e of evidence){
+   for(const [index,e] of evidence.entries()){
     const sources:PassageSource[]=[{kind:'note',section:e.originalSection,start:e.start,end:e.end,value:e.source}];
     // An elliptical comparison refers back to the preceding named object.
     if(e.observation?.comparison){
@@ -103,6 +104,16 @@ export function generateLocal(r:Report,s:Settings):{text:SectionText;warnings:st
     if(fact){items.push({text:composeAnswer(fact.question,fact.value,{},s,r.variant),topic,sources});continue;}
     const rule=renderRule(s.languagePack,section,e.source);
     if(rule){items.push({text:formalize(rule,s),topic,sources});continue;}
+    const prior=items.at(-1);
+    if(/^l[’'](?:ha|hanno) trovat[oa]\b/i.test(e.source)){
+     const combined=adjacentFeedback(e,prior,r.notes);
+     if(combined&&prior&&!evidence[index-1]?.question&&!renderRule(s.languagePack,section,evidence[index-1].source)){
+      prior.text=formalize(combined,s);
+      prior.sources.push(...sources);
+      continue;
+     }
+     warnings.push('«'+e.source+'» A quale elemento si riferisce il giudizio e chi lo ha espresso?');
+    }
     const source=editDictation(cleanText(e.source));
     const result=developEvidence({...e,source},r.variant,s.length);
     items.push({text:formalize(result.text,s),topic,sources});if(!result.recognized||e.uncertain)uncertain++;

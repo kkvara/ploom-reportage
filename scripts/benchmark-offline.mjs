@@ -39,7 +39,7 @@ try{
  const writer=await current('engines/local-writer');
  const oldTypes=await old('types');
  const types=await current('types');
- if(!['1.3.0','1.7.0'].includes(oldTypes.ENGINE_VERSION))throw new Error('Usare il checkout 7446d52 o 38db057 come riferimento.');
+ if(!['1.3.0','1.7.0','1.8.0'].includes(oldTypes.ENGINE_VERSION))throw new Error('Usare il checkout 7446d52, 38db057 o 288faaa come riferimento.');
  const backup=types.backupSchema.parse(JSON.parse(await readFile(backupPath,'utf8')));
  const settings=backup.settings??(await current('config')).defaultSettings;
  const reports=backup.reports.filter(r=>r.method==='notes'&&r.status==='Completato'&&settings.skills.some(skill=>skill.id===r.skillId&&skill.localCompatible));

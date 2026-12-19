@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0 in sviluppo — M6
+
+- Motore 1.9.0. Gestione delle cause dichiarate prima o dopo l’azione, delle ipotesi relative all’affluenza e delle sequenze di attività con orari indicativi. Nuovi capoversi ai cambi di fase nei report standard ed estesi.
+- Collegamento fra prova e giudizio su un solo oggetto noto. Conservazione dei due riferimenti originali in Fonti e richiesta di chiarimento sui pronomi ambigui.
+- Revisione di ripetizioni, grafie, punteggiatura e alcuni incisi redazionali nelle dettature. Il testo originale resta negli appunti.
+- Smart sperimentale. Composizione nel Worker di richieste e reazioni esplicite tramite un lessico italiano del progetto. Avviso nell’editor con le sezioni che differiscono dalla generazione locale a parità di variante e preferenze.
+- Prove di regressione per 108 dettati in due varianti, 24 combinazioni di prova e giudizio, filtri del Worker e consultazione offline delle fonti. Aggiunto il confronto M6 ripetibile e il riferimento M5 per la scheda privata.
+- Formato dei backup, archivio, provider, pacchetto scaricabile e configurazione di produzione invariati.
+
 ## 1.0 in sviluppo — M5
 
 - Motore 1.8.0. Accordi delle forme di gradimento con genere e numero, gestione del gruppo che ha espresso il giudizio, della negazione e dell’intensità.
