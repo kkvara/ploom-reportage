@@ -1,3 +1,4 @@
+import {renderRule} from './language-pack';
 import {applyStyle} from './style-memory';
 import {answerSources,mergePassages,type Passage,type PassageSource} from './passage';
 import {extractNoteEvidence,type NoteEvidence} from './note-evidence';
@@ -99,6 +100,8 @@ export function generateLocal(r:Report,s:Settings):{text:SectionText;warnings:st
     if(e.rendering){items.push({text:formalize(e.rendering,s),topic,sources});continue;}
     const fact=e.question;
     if(fact){items.push({text:composeAnswer(fact.question,fact.value,{},s,r.variant),topic,sources});continue;}
+    const rule=renderRule(s.languagePack,section,e.source);
+    if(rule){items.push({text:formalize(rule,s),topic,sources});continue;}
     const source=editDictation(cleanText(e.source));
     const result=developEvidence({...e,source},r.variant,s.length);
     items.push({text:formalize(result.text,s),topic,sources});if(!result.recognized||e.uncertain)uncertain++;

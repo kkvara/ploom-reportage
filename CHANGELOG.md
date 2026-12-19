@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0 in sviluppo — M4
+
+- Motore 1.7.0 e pacchetto facoltativo `it-reportage-1` con 12 formulazioni italiane originali per appunti, applicabili anche con orari e fasi esplicite. Scaricamento con controllo di versione, impronta e schema. Gestione e rimozione nelle impostazioni.
+- Prototipo Smart nel Worker esistente, attivabile per prove. L’editor chiede conferma prima di inviare frammenti. Il Worker seleziona le regole e il dispositivo compone la bozza. Aggiunti timeout di otto secondi e controllo delle modifiche intervenute durante richieste Smart e AI.
+- Indicazione del motore per sezione e ricostruzione delle fonti Smart con le regole restituite. Campi facoltativi per i backup v1. Le sezioni dei report precedenti prive di metadati continuano ad aprirsi.
+- Benchmark ripetibile del Worker locale e del pacchetto, verifica degli aggiornamenti falliti e dei percorsi offline, test dell’integrazione col browser.
+
 ## 1.0 in sviluppo — M3
 
 - Motore offline 1.6.0. Tre coppie di formulazioni in apertura di frase permettono di ricordare scelte di stile tramite conferma esplicita nella finestra di correzione. La memoria conserva identificatore della coppia, variante e stato di attivazione.

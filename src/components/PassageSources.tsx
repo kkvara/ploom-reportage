@@ -6,9 +6,9 @@ import {Modal} from './ui';
 type Props={report:Report;settings:Settings;section:Section;close:()=>void};
 export function PassageSources({report,settings,section,close}:Props){
  const result=useMemo(()=>{
-  try{return generateLocal(report,settings);}
+  try{return generateLocal(report,report.outputEngines?.[section]==='Smart'?{...settings,languagePack:report.smartPack}:settings);}
   catch{return null;}
- },[report,settings]);
+ },[report,settings,section]);
  const matches=result?.text[section]===report.output[section];
  return <Modal title={'Fonti · '+titles[section]} onClose={close}>
   {matches&&result?<><p>Apri un passaggio per confrontarlo con gli appunti o le risposte attuali.</p>

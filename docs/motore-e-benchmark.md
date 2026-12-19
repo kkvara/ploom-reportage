@@ -51,3 +51,36 @@ node scripts/benchmark-offline.mjs /percorso/backup.json ../ploom-baseline-091
 Lo script convalida il backup e seleziona i report completati da appunti con skill locale. Ricostruisce le due bozze con le stesse impostazioni e la stessa variante. Scrive nel percorso ignorato `output/confronto-*/` una scheda privata in Markdown e una chiave separata. Il backup e il testo salvato restano intatti. La scheda contiene appunti di lavoro e va conservata privatamente.
 
 Per la lettura in cieco aprire solo `scheda.md`. Ogni caso contiene gli appunti e le bozze A e B in ordine casuale. Su bozze differenti misurare i secondi di revisione e segnare i fatti omessi, alterati o aggiunti. Valutare naturalezza e chiarezza da 1 a 5. Annotare se la seconda lettura è stata facilitata dal ricordo della prima. Consultare `chiave.json` dopo la valutazione. Calcolare separatamente le mediane sui casi differenti e indicare quanti casi erano identici. Con tutte le bozze identiche, il campione non misura un vantaggio di scrittura.
+
+## Confronto M4
+
+Il file [it-reportage-1.json](../public/lingua/it-reportage-1.json) contiene 12 formulazioni sintetiche originali del progetto e pesa 1.560 byte prima della compressione. Ogni regola richiede la sezione corretta e il riconoscimento del passaggio intero. Sono ammessi spazi, maiuscole, punteggiatura finale e alcuni prefissi temporali. Negazioni, quantità aggiuntive e citazioni impediscono l’applicazione di una regola positiva per semplice somiglianza. La versione e l’impronta del file scaricato sono fissate nel client. Il file usa terminatori LF anche su Windows.
+
+Il prototipo Smart seleziona nel Worker le regole pertinenti dello stesso pacchetto. Il browser gestisce resa, dizionario, memoria di stile e fonti. Per gli appunti liberi, selezionando Smart e confermando, vengono inviati fino a 500 frammenti di massimo 241 caratteri ciascuno, insieme alla sezione. Il testo può contenere dettagli personali scritti nelle note. Sono esclusi i passaggi già formulati da M1, quelli associati a una domanda, l’archivio, i contatori separati, le impostazioni e le credenziali. Il Worker applica limiti di origine, dimensione e frequenza e risponde con cache disabilitata. Il timeout è di 8 secondi. Dopo un errore puoi scegliere il motore locale. Una risposta arrivata a bozza modificata viene scartata.
+
+### Riproduzione
+
+Dalla radice del progetto, dopo `npm ci`, avviare l’emulatore in un terminale.
+
+```sh
+npm run worker:dev -- --local --ip 127.0.0.1 --port 8787 --var SMART_PREVIEW:true
+```
+
+In un secondo terminale, con shell POSIX, eseguire il benchmark. Attendere il rinnovo della finestra di 15 richieste al minuto prima di ripetere la misura.
+
+```sh
+node scripts/benchmark-m4.mjs
+export VITE_SMART_ENDPOINT=http://127.0.0.1:8787/api/smart
+npm run build
+M4_LOCAL_WORKER=true npm run test:e2e
+```
+
+La prova del browser con Wrangler usa la porta 4173. I casi di timeout e risposta tardiva utilizzano risposte simulate. Per una build standard rimuovere la variabile `VITE_SMART_ENDPOINT` prima di compilare. Il Worker standard tiene disabilitato il percorso Smart.
+
+Eseguendo `node scripts/benchmark-m4.mjs /percorso/backup.json` si confrontano esclusivamente in memoria le bozze locali con e senza pacchetto sugli appunti completati. Il comando restituisce solo conteggi aggregati.
+
+### Risultati
+
+Nelle 12 prove sintetiche ricavate dalle regole, tutte le bozze con pacchetto differiscono dalla base e coincidono con Smart. Mediana osservata nella macchina di sviluppo, con un passaggio per caso e pacchetto già caricato, 0,46 ms in locale e 12,51 ms con richiesta HTTP a Wrangler sulla stessa macchina. Sono misure di generazione e trasporto. La revisione editoriale e la latenza su telefono richiedono prove separate.
+
+Sui quattro report completati da appunti del campione privato, zero testi cambiati fra base e pacchetto. La misura sintetica verifica l’esecuzione delle regole. La copertura delle dettature reali rimane da ampliare. La scelta attuale è offrire il download facoltativo e mantenere il Worker in prova.

@@ -37,6 +37,14 @@ Nell'Archivio puoi cercare, filtrare, aprire, duplicare o eliminare report. La d
 
 Nell'editor, Versioni conserva i testi prima di generazioni, importazioni, correzioni e ripristini. L'esportazione PDF/TXT/Markdown serve alla consegna del report; il JSON conserva anche appunti e configurazione del questionario.
 
+## Ampliare le formulazioni offline
+
+Nella versione in sviluppo, apri **Impostazioni → Motore → Scarica pacchetto** mentre hai rete. Dopo la verifica puoi generare dagli appunti anche in modalità aereo. Il download richiede soltanto il file di regole. Gli appunti restano sul dispositivo.
+
+Per esempio, in Attività scrivi «Verso le 00:30, ci siamo alternati al desk». La bozza con il pacchetto riporta «Verso le 00:30, i componenti del team si sono alternati al desk». In **Fonti** puoi verificare l’orario e il testo originale. Il pacchetto copre un insieme limitato di espressioni nelle rispettive sezioni. Il motore di base gestisce gli altri passaggi.
+
+**Verifica e aggiorna** controlla il file previsto dalla versione dell’app installata. Se la verifica fallisce, il pacchetto già disponibile rimane utilizzabile. **Rimuovi pacchetto** riporta le generazioni successive alle regole di base. Il backup v1 include il pacchetto nelle impostazioni.
+
 ## Ricordare una preferenza di stile
 
 Nel branch 1.0, apri **Revisiona sezione → Segnala una correzione**. Se il passaggio contiene una formulazione riconosciuta, **Prova** mostra la variante nel testo. Puoi anche scrivere la sostituzione a mano. Per usarla nelle generazioni locali successive, seleziona **Ricorda** e poi **Salva correzione**. Lascia la casella vuota quando la modifica riguarda soltanto quella serata.

@@ -20,7 +20,7 @@ Oggi [extractEvidence](../src/engines/evidence.ts) segmenta su alcuni segni di p
 
 Il motore 1.4.0 restituisce `evidence` insieme a testo e avvisi. Gli intervalli sono indici JavaScript UTF-16, inizio incluso e fine esclusa, relativi al campo `notes[originalSection]`. Alcune osservazioni contengono una sezione suggerita. La bozza mantiene il comportamento precedente per i fatti riconosciuti tramite questionario. Il nuovo suggerimento sui gadget e sul prezzo lascia la scelta all’utente.
 
-M2 restituisce anche `passages`, raggruppati per sezione, con il testo e le fonti. Nell’editor i passaggi sono consultabili offline. Sono coperti duplicati, relazioni fra risposte e modifica manuale. Un testo modificato richiede un confronto con gli input. La verifica su serate completate è ripetibile tramite la [scheda in cieco](motore-e-benchmark.md#confronto-privato-tra-la-091-e-il-branch-10). Per decidere quali famiglie ampliare in seguito, raccogliere su nuovi casi omissioni, errori di attribuzione, voto di naturalezza e tempo di revisione. M3 implementa le preferenze confermate, con gestione locale e ripristino da backup v1. La guida descrive le tre coppie iniziali e la distinzione tra correzione del turno e stile riutilizzabile. Restano aperti la verifica su dispositivi fisici e il confronto dei tempi di revisione. Per Smart resta aperto il confronto tra pacchetto di regole scaricabile e servizio nel Worker.
+M2 restituisce anche `passages`, raggruppati per sezione, con il testo e le fonti. Nell’editor i passaggi sono consultabili offline. Sono coperti duplicati, relazioni fra risposte e modifica manuale. Un testo modificato richiede un confronto con gli input. La verifica su serate completate è ripetibile tramite la [scheda in cieco](motore-e-benchmark.md#confronto-privato-tra-la-091-e-il-branch-10). Per decidere quali famiglie ampliare in seguito, raccogliere su nuovi casi omissioni, errori di attribuzione, voto di naturalezza e tempo di revisione. M3 implementa le preferenze confermate, con gestione locale e ripristino da backup v1. La guida descrive le tre coppie iniziali e la distinzione tra correzione del turno e stile riutilizzabile. Restano aperti la verifica su dispositivi fisici e il confronto dei tempi di revisione. Il [confronto M4](motore-e-benchmark.md#confronto-m4) ha dato testi identici fra pacchetto e Worker. Si mantiene il pacchetto opzionale sul dispositivo e Smart in prova.
 
 ### Casi di accettazione iniziali
 
@@ -72,6 +72,14 @@ Ipotesi di espansione fino a 10.000 esempi, da rivedere in base agli errori osse
 | Espressioni colloquiali | 1.000 |
 | Refusi e abbreviazioni | 700 |
 | **Totale** | **10.000** |
+
+## Esito M4 e priorità successive
+
+- [x] Confrontare motore di base, pacchetto scaricabile e Worker locale sullo stesso insieme sintetico. Verificare rete assente, timeout e risposta tardiva.
+- [x] Verificare il pacchetto sul campione privato in locale e documentare la copertura.
+- [ ] Estendere il corpus con dettature miste indipendenti dalle regole. Misurare per sezione le omissioni, la precisione delle attribuzioni e i secondi di revisione su serate tenute da parte.
+- [ ] Verificare su Safari/iPhone e Chrome/Android fisici installazione, riapertura, aggiornamento interrotto e generazione in modalità aereo.
+- [ ] Rivalutare Smart se l’elaborazione sul server riduce il lavoro di revisione rispetto alla versione locale aggiornata.
 
 ## Fasi successive e criteri di passaggio
 

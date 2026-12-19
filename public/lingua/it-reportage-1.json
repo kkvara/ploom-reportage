@@ -1,0 +1,17 @@
+{
+  "version": "it-reportage-1",
+  "rules": [
+    {"section":"attivita","note":"pochi si fermavano al desk","text":"Poche persone si sono fermate al desk."},
+    {"section":"attivita","note":"quasi nessuno si fermava al desk","text":"Al desk si sono fermate pochissime persone."},
+    {"section":"attivita","note":"ci siamo alternati al desk","text":"I componenti del team si sono alternati al desk."},
+    {"section":"attivita","note":"tavoli occupati a lungo","text":"I tavoli sono rimasti occupati a lungo."},
+    {"section":"prodotto","note":"in due hanno chiesto il prezzo","text":"Due persone hanno chiesto informazioni sul prezzo."},
+    {"section":"prodotto","note":"una persona ha chiesto il prezzo","text":"Una persona ha chiesto informazioni sul prezzo."},
+    {"section":"prodotto","note":"qualcuno ha chiesto il prezzo","text":"Qualcuno ha chiesto informazioni sul prezzo."},
+    {"section":"prodotto","note":"due persone hanno detto che era troppo dolce","text":"Due persone hanno riferito che era troppo dolce."},
+    {"section":"format","note":"al desk mancava spazio per il tablet","text":"Lo spazio disponibile al desk era insufficiente per il tablet."},
+    {"section":"format","note":"foto di gruppo richieste ai tavoli","text":"Ai tavoli sono state richieste foto di gruppo."},
+    {"section":"format","note":"qualcuno ha rifiutato la foto","text":"Qualcuno ha declinato la proposta di una foto."},
+    {"section":"format","note":"il tablet si bloccava spesso","text":"Durante l’esperienza il tablet si è bloccato di frequente."}
+  ]
+}

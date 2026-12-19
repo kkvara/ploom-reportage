@@ -1,6 +1,21 @@
 # Stato del progetto
 
-## Sviluppo 1.0 · M3
+## Sviluppo 1.0 · M4
+
+Il motore 1.7.0 offre il [pacchetto linguistico italiano](guida-utente.md#ampliare-le-formulazioni-offline) come download facoltativo. Smart è un prototipo per gli appunti liberi, attivabile solo in una build configurata e con il relativo percorso abilitato nel Worker. I provider AI continuano a usare il collegamento esistente. Il cambio di motore richiede una scelta esplicita.
+
+| Prova | Risultato |
+| --- | --- |
+| 12 appunti sintetici coperti dal pacchetto | 12 testi diversi dalla base, 12 identici tra pacchetto e Worker |
+| 4 report completati da appunti privati | 0 differenze tra motore di base e pacchetto, confronto sul dispositivo |
+| Mediana di generazione su 12 casi sintetici | 0,46 ms con pacchetto caricato e 12,51 ms passando da Wrangler locale |
+| Dimensione del pacchetto | 1.560 byte prima della compressione |
+
+**Verifiche M4.** Superati 64 test Vitest e 39 prove Playwright nella suite con Smart simulato. La replica PDF mobile è esclusa come nelle milestone precedenti. Due ulteriori prove hanno collegato il browser al Worker locale su desktop e mobile emulato. Verificate build standard, percorso GitHub Pages e build sperimentale, conservazione del pacchetto dopo un download alterato, generazione offline, annullamento della conferma, timeout e modifica manuale in attesa di risposta.
+
+**Decisione.** Smart resta sperimentale. Il server offre le stesse formulazioni del pacchetto e aggiunge il trasferimento dei frammenti. Il [benchmark](motore-e-benchmark.md#confronto-m4) misura generazione e trasporto. Il beneficio sui tempi di revisione rimane da dimostrare. Il prossimo confronto richiede dettature miste indipendenti dalle regole e prove su telefoni fisici.
+
+## Risultati precedenti · M3
 
 Il motore 1.6.0 applica ai passaggi le preferenze approvate prima della deduplicazione e della composizione in paragrafi. Il catalogo iniziale comprende successione temporale, riferimento alla serata e formulazione dell’affluenza. La finestra di correzione propone soltanto sostituzioni riproducibili sul testo corrente. La conferma è facoltativa e viene azzerata quando il testo cambia.
 
