@@ -1,3 +1,4 @@
+import {pairOpinions} from './italian';
 import {renderRule} from './language-pack';
 import {applyStyle} from './style-memory';
 import {answerSources,mergePassages,type Passage,type PassageSource} from './passage';
@@ -127,6 +128,7 @@ export function generateLocal(r:Report,s:Settings):{text:SectionText;warnings:st
   }
  }
  for(const section of sections){
+  if(r.method==='notes')passages[section]=pairOpinions(passages[section],value=>formalize(value,s));
   for(const passage of passages[section])passage.text=applyStyle(passage.text,s.styleMemory);
   passages[section]=mergePassages(passages[section]);
   text[section]=composeParagraphs(passages[section],s.length);

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0 in sviluppo — M5
+
+- Motore 1.8.0. Accordi delle forme di gradimento con genere e numero, gestione del gruppo che ha espresso il giudizio, della negazione e dell’intensità.
+- Composizione di proposizioni con fasi e orari espliciti, revisione di alcuni dettati lunghi e normalizzazione della grafia di nomi e referenze. Collegamento di due pareri opposti sullo stesso oggetto alle due fonti.
+- Corpus sintetico eseguibile di 648 casi in due varianti. Test di regressione per forme incerte, dettagli residui, confronti e consultazione offline da browser.
+- Confronto privato in cieco con M4 o 0.9.1 e calcolo della distanza in parole dal testo salvato.
+
 ## 1.0 in sviluppo — M4
 
 - Motore 1.7.0 e pacchetto facoltativo `it-reportage-1` con 12 formulazioni italiane originali per appunti, applicabili anche con orari e fasi esplicite. Scaricamento con controllo di versione, impronta e schema. Gestione e rimozione nelle impostazioni.

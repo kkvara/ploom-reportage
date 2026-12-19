@@ -84,3 +84,19 @@ Eseguendo `node scripts/benchmark-m4.mjs /percorso/backup.json` si confrontano e
 Nelle 12 prove sintetiche ricavate dalle regole, tutte le bozze con pacchetto differiscono dalla base e coincidono con Smart. Mediana osservata nella macchina di sviluppo, con un passaggio per caso e pacchetto già caricato, 0,46 ms in locale e 12,51 ms con richiesta HTTP a Wrangler sulla stessa macchina. Sono misure di generazione e trasporto. La revisione editoriale e la latenza su telefono richiedono prove separate.
 
 Sui quattro report completati da appunti del campione privato, zero testi cambiati fra base e pacchetto. La misura sintetica verifica l’esecuzione delle regole. La copertura delle dettature reali rimane da ampliare. La scelta attuale è offrire il download facoltativo e mantenere il Worker in prova.
+
+## Grammatica e corpus M5
+
+Il modulo [italian.ts](../src/engines/italian.ts) riconosce proposizioni complete. Mantiene il legame tra oggetto, gruppo e giudizio. Ad esempio, «a due persone è piaciuta la presa» e «a tre persone non è piaciuta la presa» possono diventare «La presa è piaciuta a due persone, mentre a tre persone non è piaciuta». L’editor conserva le due fonti. Un giudizio attenuato come «non è piaciuta molto» resta separato. Per le frasi fuori copertura prosegue il percorso di revisione prudente del motore.
+
+Il [generatore di test](../tests/fixtures/italian-corpus.ts) combina 432 giudizi, 72 azioni e 144 sequenze con orari o fasi, per 648 input sintetici distinti. I vincoli di ogni record includono elementi da preservare e termini esclusi. Le due varianti danno 1.296 generazioni locali. Il corpus è originale e viene eseguito da Vitest. Le combinazioni derivano da schemi comuni, quindi il conteggio misura la copertura dei costrutti programmati.
+
+Per confrontare la versione 1.7.0 con la versione corrente, preparare la baseline nella cartella ignorata dal controllo di versione, dalla radice del progetto con dipendenze installate e shell POSIX.
+
+```sh
+mkdir -p tmp/m4-reference
+git archive 38db057 src skills | tar -x -C tmp/m4-reference
+node scripts/benchmark-offline.mjs /percorso/backup.json tmp/m4-reference
+```
+
+Per ciascun report il comando calcola la distanza di Levenshtein sulle parole tra ogni sezione generata e la corrispondente sezione salvata. Somma le distanze delle tre sezioni, ignorando punteggiatura e maiuscole. Se una coppia di sezioni richiede più di 25 milioni di confronti, restituisce `null` per quella misura. Le differenze di stile e gli errori fattuali hanno lo stesso peso in questa metrica. La valutazione della fedeltà richiede un controllo separato sugli appunti. I tempi di revisione vanno misurati durante l’uso.

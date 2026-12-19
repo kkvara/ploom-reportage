@@ -1,6 +1,26 @@
 # Stato del progetto
 
-## Sviluppo 1.0 · M4
+## Sviluppo 1.0 · M5
+
+Il motore 1.8.0 compone frasi a partire da osservazioni riconosciute sull’affluenza, sulle interazioni e sul gradimento. Può accostare due pareri opposti sullo stesso oggetto mostrando entrambi gli appunti in **Fonti**. I nuovi passaggi usano la memoria di stile e il dizionario esistenti. La stessa grammatica è disponibile nel percorso locale e nella fase sul dispositivo del prototipo Smart.
+
+Il [corpus sintetico](../tests/fixtures/italian-corpus.ts) produce 648 esempi da tre famiglie di costrutti. I test verificano due varianti per appunto. Le combinazioni servono a rilevare regressioni su negazioni, intensità, orari e concordanze. A parità di input e con la variante 0, 324 testi sui 648 differiscono da M4. I casi con avvisi scendono da 552 a zero su questo corpus costruito per le regole. La capacità di interpretare un dettato spontaneo richiede anche dati indipendenti.
+
+**Verifiche M5.** Superati 70 test Vitest e 41 prove Playwright su Chromium desktop e mobile emulato con Smart simulato. La suite ha saltato la replica mobile PDF e le due integrazioni dirette con Wrangler. Build PWA standard e sperimentale riuscite. Verificata anche in modalità aereo la consultazione delle fonti di un giudizio con negazione e contrasto.
+
+### Riscontri sul campione privato
+
+Il confronto usa gli stessi quattro report completati in M4 e M5. I primi due hanno orientato lo sviluppo. Gli altri due sono stati esclusi dalla definizione iniziale delle regole M5. Tutti e quattro erano già stati usati nei confronti delle milestone precedenti.
+
+| Gruppo | Distanza in parole dal testo salvato con M4 | Con M5 | Differenze osservate |
+| --- | ---: | ---: | --- |
+| Due casi di sviluppo | 794 | 786 | Sintassi, separazione di proposizioni, ortografia |
+| Due casi di verifica | 589 | 588 | Maiuscole e un refuso |
+| Totale | 1.383 | 1.374 | Nove operazioni in meno |
+
+Le sequenze numeriche dei quattro testi generati coincidono tra M4 e M5. La distanza rappresenta inserimenti, eliminazioni e sostituzioni di parole. Il [metodo di confronto](motore-e-benchmark.md#grammatica-e-corpus-m5) chiarisce come interpretare il risultato. L’effetto osservato sui casi di verifica è circoscritto all’ortografia. Restano aperti il confronto con un provider AI, la valutazione umana in cieco e il tempo di revisione su dispositivi fisici.
+
+## Risultati precedenti · M4
 
 Il motore 1.7.0 offre il [pacchetto linguistico italiano](guida-utente.md#ampliare-le-formulazioni-offline) come download facoltativo. Smart è un prototipo per gli appunti liberi, attivabile solo in una build configurata e con il relativo percorso abilitato nel Worker. I provider AI continuano a usare il collegamento esistente. Il cambio di motore richiede una scelta esplicita.
 

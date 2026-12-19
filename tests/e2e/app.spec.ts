@@ -215,3 +215,20 @@ test('ricorda lo stile su conferma e permette di gestirlo offline',async({page,c
  const saved=await downloading;
  expect(JSON.parse(await readFile((await saved.path())!,'utf8'))).toEqual({format:'ploom-style-v1',memory:{sequence:{choice:1,enabled:false}}});
 });
+
+test('compone offline il giudizio negativo e conserva il confronto nel pannello fonti',async({page,context})=>{
+ await page.goto('/');
+ await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
+ await page.reload();
+ await context.setOffline(true);
+ await page.getByRole('button',{name:'Nuovo report',exact:true}).last().click();
+ const note='A due persone non è piaciuta molto la presa ma a tre persone sono piaciute le colorazioni';
+ await page.getByPlaceholder('Commenti realmente raccolti').fill(note);
+ await page.getByRole('button',{name:'Genera',exact:true}).click();
+ await expect(page.getByLabel('Report Prodotto')).toHaveValue('La presa non è piaciuta molto a due persone, ma le colorazioni sono piaciute a tre persone.');
+ await page.getByRole('button',{name:'Fonti di Prodotto'}).click();
+ const dialog=page.getByRole('dialog',{name:'Fonti · Prodotto'});
+ await dialog.getByText(/^La presa non è piaciuta/).click();
+ await dialog.getByText('Vedi nel contesto').click();
+ await expect(dialog.locator('mark')).toHaveText(note);
+});

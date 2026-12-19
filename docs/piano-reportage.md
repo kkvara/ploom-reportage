@@ -81,6 +81,16 @@ Ipotesi di espansione fino a 10.000 esempi, da rivedere in base agli errori osse
 - [ ] Verificare su Safari/iPhone e Chrome/Android fisici installazione, riapertura, aggiornamento interrotto e generazione in modalità aereo.
 - [ ] Rivalutare Smart se l’elaborazione sul server riduce il lavoro di revisione rispetto alla versione locale aggiornata.
 
+## M5 · Qualità linguistica
+
+- [x] Costruire un corpus sintetico riproducibile di 648 casi con fatti attesi e inferenze da evitare.
+- [x] Comporre frasi per sequenze temporali, attribuzioni, contrasti, numero e genere. Verificare anche la provenienza delle frasi con due fonti.
+- [x] Confrontare con M4 sul campione precedente, distinguendo gli esempi di sviluppo e quelli tenuti da parte per la verifica di M5.
+- [ ] Valutare su nuove dettature spontanee i giudizi con riferimenti impliciti, le lunghe subordinate e le relazioni fra interventi del team ed esiti. Conservare intere serate per la verifica successiva.
+- [ ] Registrare tempi e giudizi umani di naturalezza alla cieca. Confrontare l’eventuale variante AI sugli stessi input autorizzati.
+
+La parità di M4 fra pacchetto e Worker dipende dall’uso delle stesse formulazioni. Per giustificare Smart occorre identificare un’elaborazione aggiuntiva con vantaggio editoriale misurabile.
+
 ## Fasi successive e criteri di passaggio
 
 1. **Scrittura locale.** Ampliare le famiglie di frasi dove si concentrano le correzioni. Aggiungere revisore, collegamento frase-fonte e domande mirate. Verificare che cambiare variante non cambi i fatti.

@@ -1,3 +1,4 @@
+import {composeItalian,refineDictation} from './italian';
 import type {Passage} from './passage';
 import {reportObservation} from './observations';
 import type {Settings,Answer,Question} from '../types';
@@ -108,6 +109,8 @@ export function polishDictation(raw:string){
   .replace(/\bmolto,? molto\b/gi,'molto').replace(/\s+,/g,',');
 }
 export function developEvidence(e:Evidence,variant:number,length:Settings['length']):Point{
+ const italian=composeItalian(e.source,variant);
+ if(italian)return point(italian);
  const direct=recognize(e,variant);
  if(direct.recognized)return {...direct,text:direct.text+(length!=='breve'&&direct.development&&!e.uncertain?' '+direct.development:'')};
  // Do not separate uncertain or causal statements: the scope must survive.
@@ -123,7 +126,7 @@ export function developEvidence(e:Evidence,variant:number,length:Settings['lengt
    if(points.every(item=>item.recognized))return point(points.map(item=>cap(item.text)+(length==='esteso'&&item.development?' '+item.development:'')).join(' '));
   }
  }
- return {text:polishDictation(e.source),recognized:false};
+ return {text:refineDictation(polishDictation(e.source)),recognized:false};
 }
 
 const developments:Record<string,Record<string,string>>={
